@@ -94,4 +94,4 @@ def title_textures(chinese,english):
     for data,strings,lang in fonts:
         for key,row in zip(('rank','name'),title_rows(data,strings),strict=True):
             payload = base64.b64encode(zlib.compress(row.tobytes(),9)).decode('ascii')
-            yield f'card{key}{lang}:RiftSerpent_Texture({row.width},{row.height},0,0,1,"{payload}")'
+            yield f'card{key}{lang}:DevourerOfGods_Texture({row.width},{row.height},0,0,1,"{payload}")'

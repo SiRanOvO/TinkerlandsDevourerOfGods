@@ -21,7 +21,7 @@ def _sprite(name,color,opacity):
     rgba[:,:,3] = 5*np.rint(51*np.clip(opacity,0,1))
     rgba[rgba[:,:,3]==0]=0
     raw = base64.b64encode(zlib.compress(rgba.tobytes(),9)).decode('ascii')
-    return f'{name}:RiftSerpent_Texture({w},{h},{w//2},{h//2},1,"{raw}")'
+    return f'{name}:DevourerOfGods_Texture({w},{h},{w//2},{h//2},1,"{raw}")'
 
 
 def column_textures():

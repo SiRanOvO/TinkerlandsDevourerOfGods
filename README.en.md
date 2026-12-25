@@ -1,18 +1,18 @@
 # Devourer of Gods for Tinkerlands
 
-[简体中文](README.md) · **English** · [Download the latest release](https://github.com/SiRanOvO/TinkerlandsRiftSerpent/releases/latest) · [Credits](CREDITS.md)
+[简体中文](README.md) · **English** · [Download the latest release](https://github.com/SiRanOvO/TinkerlandsDevourerOfGods/releases/latest) · [Credits](CREDITS.md)
 
 An endgame boss fight for one player. The Devourer bursts through a rift and fires star volleys while chasing you. Break its first suit of armor and it returns with a fresh health bar. When cornered, it drags you into another dimension.
 
 <p align="center">
-  <img src="https://github.com/SiRanOvO/TinkerlandsRiftSerpent/releases/download/v1.0.0/second-form.gif" width="640" alt="The second form bursts through a portal, sending out two rings of stars">
+  <img src="https://github.com/SiRanOvO/TinkerlandsDevourerOfGods/releases/download/v1.0.0/second-form.gif" width="640" alt="The second form bursts through a portal, sending out two rings of stars">
 </p>
 
 ## Installation and summoning
 
 For the stable Steam version of Tinkerlands on Windows. **Single-player only.** No other mods are required. If you use JEI, you can look up the recipe there.
 
-1. Close the game. Download `RiftSerpent_1.0.0.zip` from [Releases](https://github.com/SiRanOvO/TinkerlandsRiftSerpent/releases/latest) and put the ZIP in the `mods` folder inside your game installation. Keep the archive intact. Repacking it can prevent the music and sound effects from playing.
+1. Close the game. Download `DevourerOfGods_1.0.0.zip` from [Releases](https://github.com/SiRanOvO/TinkerlandsDevourerOfGods/releases/latest) and put the ZIP in the `mods` folder inside your game installation. Keep the archive intact. Repacking it can prevent the music and sound effects from playing.
 2. At a **Working Table**, craft one **Cosmic Worm** from **5 Solarite Ingots and 5 Lunarite Ingots**.
 3. Find open ground and use the Cosmic Worm from your hotbar. Switch back to your weapon as the pillar of light rises. Watch the upper left of the screen for the first crack.
 
@@ -33,4 +33,4 @@ Both forms start with 50 defense. The multipliers apply after defense. **Aim for
 
 Both Chinese language settings use Simplified Chinese text. All other settings use English. This release focuses on the encounter and has no unique loot or bestiary entry.
 
-[Build instructions](BUILDING.md) · [Report an issue](https://github.com/SiRanOvO/TinkerlandsRiftSerpent/issues)
+[Build instructions](BUILDING.md) · [Report an issue](https://github.com/SiRanOvO/TinkerlandsDevourerOfGods/issues)

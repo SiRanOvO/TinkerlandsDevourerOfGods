@@ -1,6 +1,6 @@
 // Keep the dying worm's momentum, including a partially emerged charge.
-function RS_BeginDeath(_s){
-    RS_Cease(_s);
+function DoG_BeginDeath(_s){
+    DoG_Cease(_s);
     _s.mode="death";_s.age=0;_s.orbs=[];
     _s.line=-1;_s.hitGlow=0;_s.burst=0;_s.broken=0;
     var _head=_s.chain[0];
@@ -14,7 +14,7 @@ function RS_BeginDeath(_s){
     var _n=array_length(_s.chain),_count=0;
     for(var _i=_n-1;_i>=0;_i--){
         var _b=_s.chain[_i];
-        RS_Remove(_b);
+        DoG_Remove(_b);
         if(_i>0 && _b.shown && _b.fade>.08)_count++;
         else if(_i>0)_b.shown=false;
     }
@@ -39,7 +39,7 @@ function RS_BeginDeath(_s){
 
 // Keep a low forward speed while the tail is breaking. Integrate the
 // original tangent in small steps so a slow frame never clips a bend.
-function RS_DeathTick(_s,_p,_dt){
+function DoG_DeathTick(_s,_p,_dt){
     var _start=_s.age-_dt;
     for(var _t=_start;_t<min(_s.age,_s.detonate);_t+=1){
         var _h=min(1,min(_s.age,_s.detonate)-_t);
@@ -47,11 +47,11 @@ function RS_DeathTick(_s,_p,_dt){
         _s.glide=lerp(_s.glide,_goal,1-power(.92,_h));
         var _a=point_direction(_s.hx,_s.hy,_p.x,_p.y-6);
         var _maxTurn=1.146*_h;
-        var _brake=1-RS_Smooth((_t-408)/72);
+        var _brake=1-DoG_Smooth((_t-408)/72);
         _s.dir+=clamp(angle_difference(_a,_s.dir),-_maxTurn,_maxTurn)*_brake;
-        RS_Travel(_s,_s.glide*_h*_brake);
+        DoG_Travel(_s,_s.glide*_h*_brake);
     }
-    _s.jaw=lerp(_s.finalJaw,5,RS_Smooth(_s.age/57));
+    _s.jaw=lerp(_s.finalJaw,5,DoG_Smooth(_s.age/57));
     _s.finishX=_s.hx;_s.finishY=_s.hy;
     // Only ease the airborne layer back in at the edges. Do not attach
     // the actual camera, player position or map to the dying head.
@@ -73,12 +73,12 @@ function RS_DeathTick(_s,_p,_dt){
     }
 }
 
-function RS_DissolveStep(_s,_b){
-    var _edge=RS_Smooth((_s.age-_b.breakAt+19)/19);
+function DoG_DissolveStep(_s,_b){
+    var _edge=DoG_Smooth((_s.age-_b.breakAt+19)/19);
     return floor(18*_edge)-1;
 }
 
-function RS_Dissolve(_s,_sprite,_frame,_x,_y,_sx,_sy,_dir,_alpha){
+function DoG_Dissolve(_s,_sprite,_frame,_x,_y,_sx,_sy,_dir,_alpha){
     var _c=merge_color(_s.cyan,_s.ice,.5+.5*dsin(_s.age*2.25));
     var _metal=merge_color(c_white,_s.cyan,.46*_frame/17);
     draw_sprite_ext(_sprite,2*_frame,_x,_y,_sx,_sy,_dir,_metal,_alpha);
@@ -91,7 +91,7 @@ function RS_Dissolve(_s,_sprite,_frame,_x,_y,_sx,_sy,_dir,_alpha){
 
 // An expanding cluster at the moving fracture front leaves violet dust
 // in the now-empty piece of the curve. No new damage or projectile hosts.
-function RS_AfterDust(_s,_b,_i){
+function DoG_AfterDust(_s,_b,_i){
     var _age=_s.age-_b.breakAt;
     if(_age<0 || _age>100)return;
     var _x=_b.ashX,_y=_b.ashY;
@@ -107,7 +107,7 @@ function RS_AfterDust(_s,_b,_i){
 }
 
 // Small solid armor splinters separate from a bright core and fall away.
-function RS_Splinters(_s,_b,_i,_age){
+function DoG_Splinters(_s,_b,_i,_age){
     if(_age<0 || _age>=22)return;
     var _u=_age/22,_a=(1-_u*_u)*_b.fade;
     var _x=_b.ashX,_y=_b.ashY,_art=_s.art;
@@ -132,7 +132,7 @@ function RS_Splinters(_s,_b,_i,_age){
     }
 }
 
-function RS_LastWords(_s){
+function DoG_LastWords(_s){
     // Reprise the fight's floating taunt. Each shout is a new beat; the
     // two unfinished lines lose both scale and tremor before the flash.
     var _t=_s.age,_i=array_length(_s.voiceAt)-1;
@@ -141,21 +141,21 @@ function RS_LastWords(_s){
     var _from=_s.voiceAt[_i],_until=_i<4?_s.voiceAt[_i+1]:_s.detonate-19;
     if(_t>=_until)return;
     var _age=_t-_from;
-    var _alpha=sqrt(RS_Smooth(_age/7)*RS_Smooth((_until-_t)/(_i<2?10:18)));
+    var _alpha=sqrt(DoG_Smooth(_age/7)*DoG_Smooth((_until-_t)/(_i<2?10:18)));
     var _size=_i<3?1.32+.09*_i:(_i==3?1.29:1.13);
     var _shake=_i<3?.82+.22*_i:(_i==3?.46:.15);
     var _text=_s.lastWords[_s.cn?1:0][_i];
-    RS_Gradient(_s,_text,display_get_gui_width()*.5,display_get_gui_height()*.225,
+    DoG_Gradient(_s,_text,display_get_gui_width()*.5,display_get_gui_height()*.225,
         _size*GUI_SCALE,_alpha,false,_age,0,_shake);
 }
 
-function RS_FinalBurst(_s){
+function DoG_FinalBurst(_s){
     var _x=_s.finishX+_s.panX,_y=_s.finishY+_s.panY;
     var _elapsed=_s.age-_s.detonate;
     if(_elapsed< -38)return;
-    var _art=_s.art,_t=RS_Smooth(_elapsed/66);
+    var _art=_s.art,_t=DoG_Smooth(_elapsed/66);
     var _old=gpu_get_blendmode_ext_sepalpha();gpu_set_blendmode(bm_add);
-    var _charge=RS_Smooth((_elapsed+38)/38);
+    var _charge=DoG_Smooth((_elapsed+38)/38);
     var _spin=_s.age*2.75;
     if(_elapsed<0) {
         for(var _i=0;_i<27;_i++){
@@ -185,7 +185,7 @@ function RS_FinalBurst(_s){
     gpu_set_blendmode_ext_sepalpha(_old[0],_old[1],_old[2],_old[3]);
     // A single soft wash behind the HUD as the shockfront crosses the view.
     if(_elapsed>=0 && _elapsed<47){
-        var _wash=RS_Smooth(_elapsed/15)*(1-RS_Smooth((_elapsed-15)/32));
+        var _wash=DoG_Smooth(_elapsed/15)*(1-DoG_Smooth((_elapsed-15)/32));
         draw_set_color(merge_color(_s.ice,c_white,_wash));draw_set_alpha(_wash*.48);
         draw_rectangle(CAMERA_X-4,CAMERA_Y-4,CAMERA_X+display_get_gui_width()/GUI_SCALE+4,
             CAMERA_Y+display_get_gui_height()/GUI_SCALE+4,false);
@@ -194,11 +194,11 @@ function RS_FinalBurst(_s){
 
 // A killing hit just beyond a portal only leaves the plates that made
 // it across. Give the exposed fracture a fading edge until it breaks.
-function RS_SeveredEdge(_s){
+function DoG_SeveredEdge(_s){
     var _b=_s.chain[_s.visibleTail],_dir=_b.dir+180;
     var _x=_b.px+_s.panX+lengthdir_x(11,_dir);
     var _y=_b.py+_s.panY+lengthdir_y(11,_dir);
-    var _a=RS_Smooth(_s.age/9);
+    var _a=DoG_Smooth(_s.age/9);
     draw_sprite_ext(_s.art.spark,0,_x,_y,1,.67,_dir+90,_s.cyan,.57*_a);
     for(var _i=0;_i<14;_i++){
         var _f=frac(_i*.618+_s.age/35);

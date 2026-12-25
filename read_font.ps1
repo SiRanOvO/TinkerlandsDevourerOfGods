@@ -1,7 +1,7 @@
 # Read XNB's LZX frames with tModLoader's own FNA content decoder.
 # No mod assembly is loaded. Input is a single font and output is binary.
 $ErrorActionPreference = 'Stop'
-$library = $env:RIFT_FNA
+$library = $env:DOG_FNA
 if (!$library) {
     $library = Join-Path ${env:ProgramFiles(x86)} 'Steam/steamapps/common/tModLoader/Libraries/FNA/1.0.0/FNA.dll'
 }

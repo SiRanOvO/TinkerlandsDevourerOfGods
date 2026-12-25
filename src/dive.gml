@@ -1,13 +1,13 @@
 // A feint has a committed destination. The player's velocity may bend
 // the wind-up, but cannot drag an attack after the jaws close on its line.
-function RS_DiveStart(_s,_flank){
+function DoG_DiveStart(_s,_flank){
     _s.mode=_flank?"flank":"dive";
     _s.age=0;_s.dive="leave";_s.aimTime=0;
     _s.locked=false;_s.runIn=false;_s.snapAt=-1;_s.biteAge=99;
     _s.heat=0;_s.burst=0;_s.fireSent=false;_s.pounce=_flank?1:0;
 }
 
-function RS_Predict(_s,_p,_ticks,_limit){
+function DoG_Predict(_s,_p,_ticks,_limit){
     var _t=min(_ticks,_limit/max(.01,point_distance(0,0,_s.vx,_s.vy)));
     _s.lockX=_p.x+_s.vx*_t;_s.lockY=_p.y-6+_s.vy*_t;
 }
@@ -15,14 +15,14 @@ function RS_Predict(_s,_p,_ticks,_limit){
 // The three breaths are one continuous path. There is no reposition
 // between shots: carry the previous pass through, bank, then commit
 // a fresh heading. The final pass has the longest follow-through.
-function RS_Flank(_s,_p,_dt,_range){
+function DoG_Flank(_s,_p,_dt,_range){
     var _n=_s.pounce;
     _s.aimTime+=_dt;
     if(_s.dive=="leave"){
         _s.turnRate*=power(.76,_dt);
         _s.speed=lerp(_s.speed,11.4,1-power(.79,_dt));
         _s.dir+=_s.turnRate*_dt;
-        RS_Travel(_s,_s.speed*_dt);
+        DoG_Travel(_s,_s.speed*_dt);
         if(_range>=(_n==1?336:306) || _s.aimTime>=65){
             _s.dive="bank";_s.aimTime=0;
         }
@@ -32,11 +32,11 @@ function RS_Flank(_s,_p,_dt,_range){
         var _aim=point_direction(_s.hx,_s.hy,_p.x,_p.y-6);
         var _facing=dcos(angle_difference(_aim,_s.dir));
         _s.speed=lerp(_s.speed,_facing>.57?8.6:11.6,1-power(.81,_dt));
-        RS_Steer(_s,_p.x,_p.y-6,_s.speed,90,_dt);
+        DoG_Steer(_s,_p.x,_p.y-6,_s.speed,90,_dt);
         if(_facing>.93 && _range>=263 && _range<=448){
             _s.dive="draw";_s.aimTime=0;
             _s.aimLength=28-3*_n;
-            RS_Play(_s.audio,"lift",.38,false);
+            DoG_Play(_s.audio,"lift",.38,false);
         }else if(_range<238){
             // The player cut directly through the bank. Make room for
             // four distinct flames before taking a new sample.
@@ -45,10 +45,10 @@ function RS_Flank(_s,_p,_dt,_range){
         return;
     }
     if(_s.dive=="draw"){
-        var _u=RS_Smooth(_s.aimTime/_s.aimLength);
+        var _u=DoG_Smooth(_s.aimTime/_s.aimLength);
         _s.jaw=11+22*_u;_s.heat=_u;
         if(!_s.locked){
-            RS_Predict(_s,_p,5+2*_n,29);
+            DoG_Predict(_s,_p,5+2*_n,29);
             var _heading=point_direction(_s.hx,_s.hy,_s.lockX,_s.lockY);
             _s.dir+=clamp(angle_difference(_heading,_s.dir),-5*_dt,5*_dt);
             if(_s.aimTime>=_s.aimLength){
@@ -57,29 +57,29 @@ function RS_Flank(_s,_p,_dt,_range){
                 _s.launchDir=_s.dir;
                 _s.snapAt=_s.distance+max(0,_to-35*_s.bodyScale);
                 _s.passEnd=_s.distance+_to+(_n==3?267:196);
-                RS_Play(_s.audio,"ice1",.28,false);
+                DoG_Play(_s.audio,"ice1",.28,false);
             }
         }
         _s.speed=lerp(_s.speed,_range>245?3.7:1.36,1-power(.81,_dt));
-        RS_Travel(_s,_s.speed*_dt);
+        DoG_Travel(_s,_s.speed*_dt);
         if(_s.aimTime>=_s.aimLength+4){
             _s.dive="run";_s.aimTime=0;
             _s.lastStrike=_s.dir;
-            RS_Play(_s.audio,"rush",.30+.055*_n,false);
+            DoG_Play(_s.audio,"rush",.30+.055*_n,false);
         }
         return;
     }
     if(_s.dive=="run"){
         _s.speed=min(12.5+1.15*_n,_s.speed+(1.22+.12*_s.aimTime)*_dt);
         _s.jaw=32;
-        _s.burst=RS_Smooth((_s.aimTime+1)/4)*RS_Smooth((_s.passEnd-_s.distance)/65);
+        _s.burst=DoG_Smooth((_s.aimTime+1)/4)*DoG_Smooth((_s.passEnd-_s.distance)/65);
         if(!_s.fireSent && (_s.snapAt-_s.distance<=273 || _s.aimTime>=12)){
-            RS_BreathVolley(_s);
+            DoG_BreathVolley(_s);
             _s.fireSent=true;
         }
-        RS_Travel(_s,_s.speed*_dt);
+        DoG_Travel(_s,_s.speed*_dt);
         if(_s.distance>=_s.passEnd){
-            RS_DiveWake(_s);
+            DoG_DiveWake(_s);
             if(_n==3)_s.dive="follow";
             else{
                 _s.pounce++;_s.dive="leave";_s.bend=-_s.bend;
@@ -89,33 +89,33 @@ function RS_Flank(_s,_p,_dt,_range){
     }
 }
 
-function RS_DiveWake(_s){
+function DoG_DiveWake(_s){
     _s.aimTime=0;_s.heat=0;_s.burst=0;
     _s.wakeX=_s.hx-lengthdir_x(48,_s.dir);_s.wakeY=_s.hy-lengthdir_y(48,_s.dir);
     _s.wakeDir=_s.dir;_s.wakeAge=0;
 }
 
-function RS_Dive(_s,_p,_dt,_r){
+function DoG_Dive(_s,_p,_dt,_r){
     var _flank=_s.mode=="flank";
-    if(_flank && _s.dive!="follow"){RS_Flank(_s,_p,_dt,_r);return;}
+    if(_flank && _s.dive!="follow"){DoG_Flank(_s,_p,_dt,_r);return;}
     if(_s.dive=="leave"){
         _s.turnRate*=power(.80,_dt);
         _s.speed=lerp(_s.speed,8.6,1-power(.87,_dt));
         _s.dir+=_s.turnRate*_dt;
-        RS_Travel(_s,_s.speed*_dt);
+        DoG_Travel(_s,_s.speed*_dt);
         if((_s.age>=12 && _r>=488) || _s.age>=170)_s.dive="bank";
         return;
     }
     if(_s.dive=="bank"){
         var _facing=dcos(angle_difference(point_direction(_s.hx,_s.hy,_p.x,_p.y-6),_s.dir));
         _s.speed=lerp(_s.speed,_facing>.72?7.6:9.84,1-power(.84,_dt));
-        RS_Steer(_s,_p.x,_p.y-6,_s.speed,118,_dt);
+        DoG_Steer(_s,_p.x,_p.y-6,_s.speed,118,_dt);
         // Do not time out into a broadside shot at point-blank range.
         // Leave room for the inhale and flight out of the open jaw.
         if(_facing>.91 && _r>=332 && _r<550){
             _s.dive="draw";_s.aimTime=0;
             _s.aimLength=50;
-            RS_Play(_s.audio,"sight",.42,false);
+            DoG_Play(_s.audio,"sight",.42,false);
         }else if(_s.age>=114 && _r<184){
             // The player closed the lane during alignment. One outbound
             // pass can recover it. Never hold a special indefinitely.
@@ -128,9 +128,9 @@ function RS_Dive(_s,_p,_dt,_r){
     }
     if(_s.dive=="draw"){
         _s.aimTime+=_dt;
-        var _k=RS_Smooth(_s.aimTime/_s.aimLength);
+        var _k=DoG_Smooth(_s.aimTime/_s.aimLength);
         if(!_s.locked){
-            RS_Predict(_s,_p,30,88);
+            DoG_Predict(_s,_p,30,88);
             var _range=point_distance(_s.hx,_s.hy,_s.lockX,_s.lockY);
             var _want=point_direction(_s.hx,_s.hy,_s.lockX,_s.lockY);
             if(_range>18)_s.dir+=clamp(angle_difference(_want,_s.dir),-5.5*_dt,5.5*_dt);
@@ -143,16 +143,16 @@ function RS_Dive(_s,_p,_dt,_r){
                 _s.lockY=_s.hy+lengthdir_y(_range,_s.dir);
                 _s.snapAt=_s.distance+max(0,_range-35*_s.bodyScale);
                 _s.passEnd=_s.distance+_range+296;
-                RS_Play(_s.audio,"ice1",.27,false);
+                DoG_Play(_s.audio,"ice1",.27,false);
             }
         }
         _s.speed=lerp(_s.speed,.33,1-power(.895,_dt));
         _s.jaw=lerp(9,32,_k);
-        RS_Travel(_s,_s.speed*_dt);
+        DoG_Travel(_s,_s.speed*_dt);
         if(_s.aimTime>=_s.aimLength+8){
             _s.dive="run";_s.aimTime=0;
             _s.lastStrike=_s.dir;
-            RS_Play(_s.audio,"rush",.62,false);
+            DoG_Play(_s.audio,"rush",.62,false);
         }
         return;
     }
@@ -160,11 +160,11 @@ function RS_Dive(_s,_p,_dt,_r){
         _s.aimTime+=_dt;
         _s.speed=min(18.0,_s.speed+(.82+.09*_s.aimTime)*_dt);
         _s.jaw=31;
-        _s.burst=RS_Smooth(_s.aimTime/5)*RS_Smooth((_s.passEnd-_s.distance)/69);
-        RS_Travel(_s,_s.speed*_dt);
+        _s.burst=DoG_Smooth(_s.aimTime/5)*DoG_Smooth((_s.passEnd-_s.distance)/69);
+        DoG_Travel(_s,_s.speed*_dt);
         if(_s.distance>=_s.passEnd || _s.aimTime>=99){
             _s.dive="follow";
-            RS_DiveWake(_s);
+            DoG_DiveWake(_s);
         }
         return;
     }
@@ -172,30 +172,30 @@ function RS_Dive(_s,_p,_dt,_r){
     _s.speed=lerp(_s.speed,6.95,1-power(.962,_dt));
     var _delta=angle_difference(point_direction(_s.hx,_s.hy,_p.x,_p.y-6),_s.dir);
     if(_s.aimTime<=_dt)_s.bend=_delta>=0?1:-1;
-    _s.dir+=_s.bend*3.5*_dt*RS_Smooth(_s.aimTime/21);
-    RS_Travel(_s,_s.speed*_dt);
+    _s.dir+=_s.bend*3.5*_dt*DoG_Smooth(_s.aimTime/21);
+    DoG_Travel(_s,_s.speed*_dt);
     if(_s.aimTime<32)return;
     _s.dive="";_s.locked=false;
-    if(_flank)RS_Hunt(_s,false);
-    else RS_Ring(_s,_p);
+    if(_flank)DoG_Hunt(_s,false);
+    else DoG_Ring(_s,_p);
 }
 
 // Read direction in the stream of light and the jaws. No target marker.
-function RS_Wind(_s){
+function DoG_Wind(_s){
     var _d=_s.dir,_x=_s.hx,_y=_s.hy;
     if(_s.dive=="draw"){
-        var _t=RS_Smooth(_s.aimTime/_s.aimLength);
+        var _t=DoG_Smooth(_s.aimTime/_s.aimLength);
         var _charge=_s.locked?_s.ice:_s.aqua;
-        RS_Bloom(_s.art,_x+lengthdir_x(27,_d),_y+lengthdir_y(27,_d),.53+.22*_t,_charge,.34*_t);
+        DoG_Bloom(_s.art,_x+lengthdir_x(27,_d),_y+lengthdir_y(27,_d),.53+.22*_t,_charge,.34*_t);
         if(_s.mode=="flank")return;
         var _span=clamp(point_distance(_x,_y,_s.lockX,_s.lockY)+90,178,570);
         // A comet of light races back from the committed direction.
         // It remains visible even when the jaws bank beyond the short
         // side of the camera. The head is never pulled into the frame.
-        var _travel=1-RS_Smooth((_s.aimTime-9)/38);
+        var _travel=1-DoG_Smooth((_s.aimTime-9)/38);
         var _dist=24+_travel*(_span-32);
         var _cx=_x+lengthdir_x(_dist,_d),_cy=_y+lengthdir_y(_dist,_d);
-        RS_Bloom(_s.art,_cx,_cy,.55,_s.cyan,.54*_t);
+        DoG_Bloom(_s.art,_cx,_cy,.55,_s.cyan,.54*_t);
         draw_sprite_ext(_s.art.flare,0,_cx,_cy,.92,.44,_d,_s.ice,.78*_t);
         for(var _i=0;_i<29;_i++){
             var _f=frac(_i*.618-_s.aimTime*.012);

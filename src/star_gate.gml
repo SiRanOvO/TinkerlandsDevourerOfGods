@@ -1,27 +1,27 @@
 // The next charge is visible behind the previous pass. Its origin
 // and time survive the handover. The first pass has a shorter lead-in.
-function RS_ChargeTime(_s){
+function DoG_ChargeTime(_s){
     if(_s.realm.released<0)return 12+93*_s.age/_s.lock;
     return _s.clock-_s.realm.beat;
 }
 
-function RS_CoreRadius(_t){
+function DoG_CoreRadius(_t){
     // Two pressure pulses: a small recoil that never dies away,
     // followed by a broad plateau until the release frame.
-    if(_t<17)return lerp(.10,.19,RS_Smooth((_t-12)/5));
-    if(_t<35)return lerp(.19,.078,RS_Smooth((_t-17)/13));
-    if(_t<45)return lerp(.285,.48,RS_Smooth((_t-35)/10));
-    if(_t<70)return lerp(.48,.405,RS_Smooth((_t-45)/17));
-    if(_t<81)return lerp(.72,1,RS_Smooth((_t-70)/11));
-    return lerp(1,.92,RS_Smooth((_t-81)/20));
+    if(_t<17)return lerp(.10,.19,DoG_Smooth((_t-12)/5));
+    if(_t<35)return lerp(.19,.078,DoG_Smooth((_t-17)/13));
+    if(_t<45)return lerp(.285,.48,DoG_Smooth((_t-35)/10));
+    if(_t<70)return lerp(.48,.405,DoG_Smooth((_t-45)/17));
+    if(_t<81)return lerp(.72,1,DoG_Smooth((_t-70)/11));
+    return lerp(1,.92,DoG_Smooth((_t-81)/20));
 }
 
-function RS_StarWave(_s,_x,_y,_time,_size,_alpha){
+function DoG_StarWave(_s,_x,_y,_time,_size,_alpha){
     if(_time<0 || _time>=25)return;
     var _art=_s.art,_u=_time/25;
     var _travel=1-power(1-_u,3);
     var _scale=_size*(.29+.99*_travel);
-    var _energy=_alpha*(1-RS_Smooth((_u-.18)/.82));
+    var _energy=_alpha*(1-DoG_Smooth((_u-.18)/.82));
     draw_sprite_ext(_art.pressureWave,0,_x,_y,_scale,_scale,16+_u*11,_s.ice,.31*_energy);
     for(var _i=0;_i<14;_i++){
         var _a=_i*137.5+_size*87;
@@ -35,8 +35,8 @@ function RS_StarWave(_s,_x,_y,_time,_size,_alpha){
     }
 }
 
-function RS_ChargeStar(_s,_x,_y,_t,_scale){
-    var _a=_s.art,_k=_scale*RS_CoreRadius(_t);
+function DoG_ChargeStar(_s,_x,_y,_t,_scale){
+    var _a=_s.art,_k=_scale*DoG_CoreRadius(_t);
     var _old=gpu_get_blendmode_ext_sepalpha();
     gpu_set_blendmode_ext_sepalpha(bm_src_alpha,bm_one,bm_zero,bm_one);
     if(!is_undefined(_s.realm)){
@@ -48,7 +48,7 @@ function RS_ChargeStar(_s,_x,_y,_t,_scale){
         var _outside=max(abs(_x-_cx)-_hw,abs(_y-_cy)-_hh);
         if(_outside> -38){
             var _bias=point_direction(_x,_y,_cx,_cy);
-            var _edge=RS_Smooth((_outside+38)/47);
+            var _edge=DoG_Smooth((_outside+38)/47);
             var _spill=_edge*(.16+.47*_k);
             var _long=1.54+clamp(_outside/53,0,3.8);
             draw_sprite_ext(_a.glow,0,_x,_y,_long,_long*.81,_bias,_s.violet,_spill);
@@ -62,14 +62,14 @@ function RS_ChargeStar(_s,_x,_y,_t,_scale){
             }
         }
     }
-    RS_StarWave(_s,_x,_y,_t-12,.48*_scale,.64);
-    RS_StarWave(_s,_x,_y,_t-35,1.03*_scale,.91);
-    RS_StarWave(_s,_x,_y,_t-70,1.32*_scale,.97);
+    DoG_StarWave(_s,_x,_y,_t-12,.48*_scale,.64);
+    DoG_StarWave(_s,_x,_y,_t-35,1.03*_scale,.91);
+    DoG_StarWave(_s,_x,_y,_t-70,1.32*_scale,.97);
     draw_sprite_ext(_a.glow,0,_x,_y,.42+1.31*_k,.42+1.31*_k,0,_s.violet,.16+.43*_k);
     if(_t>=35){
         // Let the uneven web reach into the fog. No rotating opaque rim.
         draw_sprite_ext(_a.chargeStar,0,_x,_y,1.13*_k,1.14*_k,_s.clock*.92,_s.violet,.58);
-        var _lens=RS_Smooth((_t-68)/11)*_scale;
+        var _lens=DoG_Smooth((_t-68)/11)*_scale;
         draw_sprite_ext(_a.glow,0,_x,_y,1.63*_lens,.043,0,_s.lilac,.57*_lens);
         draw_sprite_ext(_a.glow,0,_x,_y,.052,1.62*_lens,0,_s.lilac,.54*_lens);
     }
@@ -78,43 +78,43 @@ function RS_ChargeStar(_s,_x,_y,_t,_scale){
     gpu_set_blendmode_ext_sepalpha(_old[0],_old[1],_old[2],_old[3]);
 }
 
-function RS_Forecast(_s){
+function DoG_Forecast(_s){
     var _v=_s.realm;
     if(is_undefined(_v))return;
     if(_s.mode=="gate"){
-        RS_ChargeStar(_s,_s.gx,_s.gy,RS_ChargeTime(_s),1);
-        RS_GateTell(_s);
+        DoG_ChargeStar(_s,_s.gx,_s.gy,DoG_ChargeTime(_s),1);
+        DoG_GateTell(_s);
     }else if(!is_undefined(_v.next)){
-        RS_ChargeStar(_s,_v.next.px,_v.next.py,RS_ChargeTime(_s),1);
+        DoG_ChargeStar(_s,_v.next.px,_v.next.py,DoG_ChargeTime(_s),1);
     }
-    if(array_length(_s.volley)>0)RS_Lasers(_s);
+    if(array_length(_s.volley)>0)DoG_Lasers(_s);
 }
 
 // The outer shock is anchored in the room. A darker, rippled inner
 // face opens behind the jaw. Neither element follows the projectile.
-function RS_BreakStar(_s){
+function DoG_BreakStar(_s){
     var _t=_s.clock-_s.launchAt;
     if(_t>=20)return;
     var _x=_s.gx,_y=_s.gy,_art=_s.art;
     var _u=clamp(_t/18,0,1),_out=1-power(1-_u,3);
     var _k=.79;
     var _shock=(.61+1.52*_out)*_k;
-    var _high=1-RS_Smooth((_t-4)/15);
-    var _crown=(.66+.115*RS_Smooth(_t/5))*_k;
+    var _high=1-DoG_Smooth((_t-4)/15);
+    var _crown=(.66+.115*DoG_Smooth(_t/5))*_k;
     var _a=_high*.81;
     var _dark=make_color_rgb(135,67,213);
-    var _flare=merge_color(_dark,_s.ice,.84*RS_Smooth(_t/5));
+    var _flare=merge_color(_dark,_s.ice,.84*DoG_Smooth(_t/5));
     draw_sprite_ext(_art.rupture,0,_x,_y,_crown,_crown*.94,_s.launchDir+21,_flare,_a);
     var _old=gpu_get_blendmode_ext_sepalpha();
     gpu_set_blendmode_ext_sepalpha(bm_src_alpha,bm_one,bm_zero,bm_one);
-    var _pulse=.17+.83*RS_Smooth(_t/3);
+    var _pulse=.17+.83*DoG_Smooth(_t/3);
     draw_sprite_ext(_art.pressureWave,0,_x,_y,_shock,_shock,_s.launchDir,_s.violet,_pulse*_a);
     draw_sprite_ext(_art.ring,0,_x,_y,2.16*_shock,2.16*_shock,0,_s.lilac,.72*_a*_pulse);
     draw_sprite_ext(_art.flash,0,_x,_y,.56,.56,_s.launchDir,_s.ice,_a*(1-_out));
     // Split the last white core between the banks. The jaw and the
     // aperture remain dark between them on the first frame.
     if(_t<7){
-        var _flarePower=1-RS_Smooth((_t-1)/6);
+        var _flarePower=1-DoG_Smooth((_t-1)/6);
         for(var _side=-1;_side<=1;_side+=2){
             var _arc=_s.launchDir+_side*(86+4*_t);
             var _lip=(39+4*_t)*_k;
@@ -135,12 +135,12 @@ function RS_BreakStar(_s){
 
 // The neck eats the bank's light as it passes. Thin swept streamers
 // stretch back to the stationary lip, release, and break into flecks.
-function RS_Thrust(_s){
+function DoG_Thrust(_s){
     var _a=_s.art,_d=_s.launchDir,_dx=dcos(_d),_dy=-dsin(_d);
     var _t=_s.clock-_s.launchAt;
-    var _release=RS_Smooth((_t-6)/13);
+    var _release=DoG_Smooth((_t-6)/13);
     var _tail=min(_s.distance,261-97*_release);
-    var _hot=1-RS_Smooth((_t-3)/13);
+    var _hot=1-DoG_Smooth((_t-3)/13);
     var _old=gpu_get_blendmode_ext_sepalpha();
     gpu_set_blendmode_ext_sepalpha(bm_src_alpha,bm_one,bm_zero,bm_one);
     for(var _side=-1;_side<=1;_side+=2){

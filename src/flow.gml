@@ -1,8 +1,8 @@
 // All receivers share one pool per form. A new pool is granted only
 // at summon and after the first intermission.
-function RS_ResetFlow(_s){
+function DoG_ResetFlow(_s){
     _s.stage="first";_s.gateKind="entry";
-    RS_BeginForm(_s,1);
+    DoG_BeginForm(_s,1);
     _s.corrosionUntil=0;_s.embers=0;
     _s.starTime=0;_s.star=0;_s.special=0;_s.passCount=0;
     _s.inkAge=99;_s.air=0;
@@ -15,14 +15,14 @@ function RS_ResetFlow(_s){
     _s.dive="";_s.pounce=0;_s.approach=0;_s.runIn=false;_s.afterWall=false;_s.salvoAt=0;
 }
 
-function RS_Cease(_s){
+function DoG_Cease(_s){
     _s.orbs=[];_s.volley=[];_s.bolts=[];_s.lenses=[];
     _s.heat=0;_s.biteAge=99;_s.burst=0;_s.dive="";
     _s.corrosionUntil=0;_s.embers=0;_s.inkAge=99;
     if(instance_exists(_s.emitter)){instance_destroy(_s.emitter);_s.emitter=noone;}
 }
 
-function RS_CanStrike(_s){
+function DoG_CanStrike(_s){
     var _m=_s.mode;
     if(!is_undefined(_s.realm) || _s.stage=="closing" || _s.stage=="wheel" || _s.stage=="counter")return false;
     if(_m=="rush")return _s.series==1;
@@ -30,56 +30,56 @@ function RS_CanStrike(_s){
     return _m=="circle" || _m=="beams";
 }
 
-function RS_IsHigh(_s){
+function DoG_IsHigh(_s){
     var _m=_s.mode;
     return (_m=="drift" && _s.stage=="finish") || (_s.phase==1 && !_s.change && (_m=="circle" || _m=="beams")) ||
         ((_m=="dive" || _m=="flank") && (_s.dive=="leave" || _s.dive=="bank" || _s.dive=="draw"));
 }
 
-function RS_CanTouch(_s){
+function DoG_CanTouch(_s){
     var _m=_s.mode;
     if(_s.change || _m=="fold" || _m=="unfold" || _m=="surge" || _m=="unseal" || _m=="bank" || _m=="sink" || _m=="gate" ||
        _m=="vanish" || _m=="shift" || _m=="death")return false;
-    if(RS_IsHigh(_s))return false;
+    if(DoG_IsHigh(_s))return false;
     return true;
 }
 
 // Apply a single boundary to a whole native hit batch. Unused sub-points
 // travel with the player damage accumulator, never with individual hosts.
-function RS_Reserve(_s){
+function DoG_Reserve(_s){
     if(_s.stage=="second")return _s.crisisAt;
     if(_s.stage=="finish")return 0;
     return _s.floorHP;
 }
 
-function RS_Chapter(_s,_p){
+function DoG_Chapter(_s,_p){
     if(_s.stage=="first" && _s.hp<=_s.floorHP){
-        RS_Cease(_s);
+        DoG_Cease(_s);
         _s.stage="closing";_s.change=true;
         _s.line=-1;
-        RS_Ring(_s,_p);
+        DoG_Ring(_s,_p);
         return true;
     }
     if(_s.stage=="second" && _s.hp<=_s.crisisAt){
-        RS_Cease(_s);
+        DoG_Cease(_s);
         _s.stage="crisis";_s.line=-1;
         _s.gateKind="chain";
-        RS_Close(_s,_p,false);
+        DoG_Close(_s,_p,false);
         return true;
     }
     if(_s.stage=="crisis" && _s.hp<=_s.floorHP){
-        RS_Cease(_s);
+        DoG_Cease(_s);
         _s.stage="wheel";_s.line=-1;
-        RS_Ring(_s,_p);
+        DoG_Ring(_s,_p);
         return true;
     }
     return false;
 }
 
-function RS_AfterGrid(_s,_p){
-    if(_s.wave+1<_s.waves){RS_Wave(_s,_p,_s.wave+1);return;}
+function DoG_AfterGrid(_s,_p){
+    if(_s.wave+1<_s.waves){DoG_Wave(_s,_p,_s.wave+1);return;}
     _s.volley=[];
-    if(_s.stage=="closing"){RS_Close(_s,_p,true);return;}
+    if(_s.stage=="closing"){DoG_Close(_s,_p,true);return;}
     if(_s.stage=="wheel"){
         // Carry the last tangent clear of the encounter. The old body
         // recedes along the same spine while the new fissure is prepared.
@@ -90,29 +90,29 @@ function RS_AfterGrid(_s,_p){
     }
     if(_s.phase==1){
         _s.passCount++;
-        RS_Hunt(_s,true);
+        DoG_Hunt(_s,true);
         return;
     }
     _s.gateKind="normal";
-    RS_Close(_s,_p,false);
+    DoG_Close(_s,_p,false);
 }
 
-function RS_Vanish(_s,_p,_dt){
+function DoG_Vanish(_s,_p,_dt){
     _s.speed=lerp(_s.speed,19,1-power(.92,_dt));
-    RS_Travel(_s,_s.speed*_dt);
+    DoG_Travel(_s,_s.speed*_dt);
     if(_s.age>=64){
         _s.series=1;_s.rebirth=false;
-        RS_Open(_s,_p);
+        DoG_Open(_s,_p);
     }
 }
 
-function RS_GateReturn(_s,_p){
+function DoG_GateReturn(_s,_p){
     if(_s.change){
         _s.mode="shift";_s.age=0;_s.cleave=0;_s.line=-1;
         return;
     }
     _s.rebirth=false;
-    if(_s.gateKind=="chain"){RS_RealmBegin(_s,_p);return;}
+    if(_s.gateKind=="chain"){DoG_RealmBegin(_s,_p);return;}
     _s.series=1;
-    RS_Open(_s,_p);
+    DoG_Open(_s,_p);
 }

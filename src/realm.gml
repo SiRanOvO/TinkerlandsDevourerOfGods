@@ -1,21 +1,21 @@
 // A temporary combat plane on the current island. There is no second
 // save, map write or coordinate translation of an attack. The player's
 // native movement drives every hit and every screen projection.
-function RS_RealmBegin(_s,_p){
-    RS_Cease(_s);
+function DoG_RealmBegin(_s,_p){
+    DoG_Cease(_s);
     _s.realm={away:false,borrowed:false,released:-1,beat:-1,second:false,next:undefined,cutAt:-1,
         body:_p,homeX:_p.x,homeY:_p.y,
         actor:method(_p,asset_get_index("entity_draw")),
         freeAt:method(_p,asset_get_index("world_place_free_ext")),
         started:_s.clock,transfer:62,hold:10,reveal:30};
     _s.mode="fold";_s.age=0;_s.rebirth=false;
-    if(!_s.said[3])RS_Quote(_s,3);
-    RS_Play(_s.audio,"ice3",.24,false);
+    if(!_s.said[3])DoG_Quote(_s,3);
+    DoG_Play(_s.audio,"ice3",.24,false);
 }
 
 // The exterior should not hit an actor who cannot see it. Only borrow
 // the flags for native world processing, after our own damage checks.
-function RS_RealmRelease(_s){
+function DoG_RealmRelease(_s){
     var _v=_s.realm;
     if(is_undefined(_v) || !_v.borrowed)return;
     var _p=_v.body;
@@ -33,7 +33,7 @@ function RS_RealmRelease(_s){
     if(_x!=_p.phyX || _y!=_p.phyY)Entity.SetPosition(_p,_x,_y);
 }
 
-function RS_RealmProtect(_s){
+function DoG_RealmProtect(_s){
     var _v=_s.realm;
     if(is_undefined(_v))return;
     var _p=_v.body;
@@ -54,23 +54,23 @@ function RS_RealmProtect(_s){
 
 // Integrate a short launch impulse. Its velocity falls to the full
 // crossing speed, so a 2/3-tick update covers exactly the same path.
-function RS_PassDistance(_s,_t){
+function DoG_PassDistance(_s,_t){
     return _s.rate*_t+90*(1-power(max(0,1-_t/8),3));
 }
 
 // Arrival at a stationary point on the axis. Use the same curve when
 // predicting the intercept so a steady runner cannot walk under the jaw.
-function RS_PassTime(_s,_distance){
-    if(_distance>=RS_PassDistance(_s,8))return (_distance-90)/_s.rate;
+function DoG_PassTime(_s,_distance){
+    if(_distance>=DoG_PassDistance(_s,8))return (_distance-90)/_s.rate;
     var _lo=0,_hi=8;
     for(var _j=0;_j<6;_j++){
         var _mid=(_lo+_hi)*.5;
-        if(RS_PassDistance(_s,_mid)<_distance)_lo=_mid;else _hi=_mid;
+        if(DoG_PassDistance(_s,_mid)<_distance)_lo=_mid;else _hi=_mid;
     }
     return (_lo+_hi)*.5;
 }
 
-function RS_ShockRecoil(_s){
+function DoG_ShockRecoil(_s){
     var _level=variable_global_get("__USER_OPTIONS").screenshake;
     if(_level<=0)return;
     var _t=_s.clock-_s.launchAt;
@@ -79,10 +79,10 @@ function RS_ShockRecoil(_s){
         CAMERA_Y+round(lengthdir_y(_hit,_s.launchDir)));
 }
 
-function RS_RealmLand(_s){
+function DoG_RealmLand(_s){
     var _v=_s.realm;
     if(is_undefined(_v))return;
-    RS_RealmRelease(_s);
+    DoG_RealmRelease(_s);
     if(!_v.away)return;
     _v.away=false;
     var _p=_v.body;
@@ -108,12 +108,12 @@ function RS_RealmLand(_s){
     _s.vx=0;_s.vy=0;
 }
 
-function RS_RealmTransit(_s,_p){
+function DoG_RealmTransit(_s,_p){
     var _v=_s.realm,_age=_s.age,_enter=_s.mode=="fold";
     if(_age>=_v.transfer){
         if(_enter && !_v.away){
             _v.homeX=_p.x;_v.homeY=_p.y;_v.away=true;
-        }else if(!_enter && _v.away)RS_RealmLand(_s);
+        }else if(!_enter && _v.away)DoG_RealmLand(_s);
     }
     if(_age<_v.transfer+_v.hold+_v.reveal)return;
     if(_enter){
@@ -121,16 +121,16 @@ function RS_RealmTransit(_s,_p){
     }else{
         _s.realm=undefined;_s.series=1;_s.gateKind="return";
     }
-    RS_Open(_s,_p);
+    DoG_Open(_s,_p);
 }
 
 // Draw, sound and contact share the same timestamp through rush, slip
 // and the next gate. Ordinary volleys still belong to a single mode.
-function RS_VolleyTime(_s){
+function DoG_VolleyTime(_s){
     return is_undefined(_s.realm)?_s.age:_s.clock-_s.realm.cutAt;
 }
 
-function RS_RealmCut(_s,_p,_when){
+function DoG_RealmCut(_s,_p,_when){
     var _v=_s.realm;
     _v.cutAt=_when;
     _s.ax=_p.x;_s.ay=_p.y-6;
@@ -140,53 +140,53 @@ function RS_RealmCut(_s,_p,_when){
     // route. The pink cut samples its own point later, as before.
     if(_cross){
         _s.warn=48;
-        var _bars=RS_Group(_s,0,"thin");
+        var _bars=DoG_Group(_s,0,"thin");
         var _axis=_s.launchDir+(_s.series==3?90:45);
-        RS_Lane(_bars,_axis,-119,false);
-        RS_Lane(_bars,_axis,0,false);
-        RS_Lane(_bars,_axis,119,false);
+        DoG_Lane(_bars,_axis,-119,false);
+        DoG_Lane(_bars,_axis,0,false);
+        DoG_Lane(_bars,_axis,119,false);
     }
     _s.warn=45+3*_s.series;
     var _a=_s.launchDir+90+(_s.series==2?32:-31)*(_v.second?-1:1);
-    RS_Lane(RS_Group(_s,_cross?21:0,"heavy"),_a,0,true);
-    if(_s.series==1)RS_Lane(RS_Group(_s,30,"heavy"),_a+(_v.second?-72:72),0,true);
+    DoG_Lane(DoG_Group(_s,_cross?21:0,"heavy"),_a,0,true);
+    if(_s.series==1)DoG_Lane(DoG_Group(_s,30,"heavy"),_a+(_v.second?-72:72),0,true);
 }
 
-function RS_RealmAfterPass(_s,_p){
-    if(_s.series>1){_s.series--;RS_Open(_s,_p);return;}
+function DoG_RealmAfterPass(_s,_p){
+    if(_s.series>1){_s.series--;DoG_Open(_s,_p);return;}
     _s.mode="surge";_s.age=0;_s.returnGate=false;_s.burst=0;
-    RS_RealmCut(_s,_p,_s.clock);
+    DoG_RealmCut(_s,_p,_s.clock);
     // Double cut at the turn. The next star grows during these cuts,
     // without a load, teleport, second body, or resetting the shots.
     _s.realm.beat=_s.clock;
     if(!_s.realm.second)_s.firstSide=-_s.firstSide;
 }
 
-function RS_RealmStep(_s,_p,_dt){
+function DoG_RealmStep(_s,_p,_dt){
     var _v=_s.realm;
     if(_v.released<0)return;
     var _t=_s.clock-_v.beat;
     var _turn=_s.mode=="surge" && !_v.second;
     var _through=_s.mode!="gate" && _s.series>1;
     if((_turn || _through) && _t>=12 && is_undefined(_v.next)){
-        var _pt=RS_NextFlank(_s,_p,_turn?3:_s.series-1);
+        var _pt=DoG_NextFlank(_s,_p,_turn?3:_s.series-1);
         _v.next={px:_pt[0],py:_pt[1]};
     }
     if(_through && _v.cutAt<_v.released){
         var _at=_v.second?3:24;
-        if(_t>=_at)RS_RealmCut(_s,_p,_v.released+_at);
+        if(_t>=_at)DoG_RealmCut(_s,_p,_v.released+_at);
     }
     if(_turn && _t>=44){
-        _v.second=true;_s.series=3;RS_Open(_s,_p);
+        _v.second=true;_s.series=3;DoG_Open(_s,_p);
     }
     if(array_length(_s.volley)==0)return;
-    RS_TrackVolley(_s,_p,_dt);
-    RS_BeamContact(_s,_p);
-    if(RS_VolleyTime(_s)<_s.volleyEnd)return;
+    DoG_TrackVolley(_s,_p,_dt);
+    DoG_BeamContact(_s,_p);
+    if(DoG_VolleyTime(_s)<_s.volleyEnd)return;
     _s.volley=[];
     if(_s.mode=="surge"){
-        RS_Cease(_s);
+        DoG_Cease(_s);
         _s.mode="unfold";_s.age=0;
-        RS_Play(_s.audio,"ice3",.24,false);
+        DoG_Play(_s.audio,"ice3",.24,false);
     }
 }

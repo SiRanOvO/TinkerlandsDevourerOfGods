@@ -1,6 +1,6 @@
 OnModLoad(function(){
-    global.RiftSerpent={
-        active:false,travelling:false,mode:"idle",bodyScale:.9,banner:0,victoryTime:198,locale:-1,audio:RS_AudioInit(),
+    global.DevourerOfGods={
+        active:false,travelling:false,mode:"idle",bodyScale:.9,banner:0,victoryTime:198,locale:-1,audio:DoG_AudioInit(),
         hiddenProp:undefined,lipSurface:-1,realm:undefined,
         art:undefined,skyTrack:json_parse(@SKYPATH@),player:noone,chain:[],emitter:noone,reach:540,
         mask:asset_get_index("sprItemChestWoodBig"),
@@ -19,8 +19,8 @@ OnModLoad(function(){
     };
 });
 
-function RS_Language(_s,_c) {
-    var _cn=RiftSerpent_Chinese(),_db=variable_global_get("__DB_ITEM");
+function DoG_Language(_s,_c) {
+    var _cn=DevourerOfGods_Chinese(),_db=variable_global_get("__DB_ITEM");
     _s.title=_cn?"神明吞噬者":"The Devourer of Gods";
     _s.epithet=_cn?"自命不凡的":"The Conceited";
     _s.introName=_cn?_s.title:"Devourer of Gods";
@@ -43,35 +43,35 @@ function RS_Language(_s,_c) {
     }
 }
 
-function RS_OpeningVisible(_s){
+function DoG_OpeningVisible(_s){
     return _s.active && _s.entry && _s.mode=="unseal";
 }
 
 // A full-screen curtain must not hide interactive native controls. Suspend
 // its clock and its sounds together, leaving ordinary combat unchanged.
-function RS_Suspended(_s,_p){
+function DoG_Suspended(_s,_p){
     if(variable_global_get("__PAUSE_ENTITIES") || _p.in_cutscene)return true;
     if(MINIMAP.fullscreen && _s.active)return true;
-    if(!RS_OpeningVisible(_s) && _s.mode!="shift" && is_undefined(_s.realm))return false;
+    if(!DoG_OpeningVisible(_s) && _s.mode!="shift" && is_undefined(_s.realm))return false;
     var _open=_s.containerOpen,_bag=variable_global_get("__INVENTORY");
     return _open(_bag);
 }
 
 OnModUpdate(function(){
-    var _s=global.RiftSerpent,_c=variable_global_get("__RiftSerpent_Content");
-    RS_RealmRelease(_s);
-    if (_c.status=="ok" && _c.locale>=0 && !is_undefined(_s.art) && _s.locale!=_c.locale) RS_Language(_s,_c);
+    var _s=global.DevourerOfGods,_c=variable_global_get("__DevourerOfGods_Content");
+    DoG_RealmRelease(_s);
+    if (_c.status=="ok" && _c.locale>=0 && !is_undefined(_s.art) && _s.locale!=_c.locale) DoG_Language(_s,_c);
     if (!_s.active && _s.banner==0 && _s.audio.ending<=0 && _s.line<0)return;
     var _p=MY_PLAYER;
     // Never carry an encounter into another player's session.
     if(!instance_exists(_p) || _p.isDead || (_s.active && _s.player!=_p)) {
         if(_s.active){
             var _loss=instance_exists(_p) && _p.isDead && _p==_s.player;
-            RiftSerpent_Stop(_s,false);
-            if(_loss)RS_Quote(_s,RS_DefeatLine(_s));
+            DevourerOfGods_Stop(_s,false);
+            if(_loss)DoG_Quote(_s,DoG_DefeatLine(_s));
         }
-        if(_s.line>=0)RS_WordsTick(_s,1);
-        if(_s.audio.ending>0)RS_Release(_s.audio);
+        if(_s.line>=0)DoG_WordsTick(_s,1);
+        if(_s.audio.ending>0)DoG_Release(_s.audio);
         _s.banner=0;
         return;
     }
@@ -79,27 +79,27 @@ OnModUpdate(function(){
         || !MINIMAP.initialized || _p.netRegion!=WORLD.currentRegion || _p.onRecall)){
         // World travel can resolve the landing position one step later.
         _s.travelling=true;
-        RS_PauseMusic(_s.audio,true);
+        DoG_PauseMusic(_s.audio,true);
         return;
     }
-    if(_s.travelling)RS_Arrive(_s,_p);
-    var _pause=RS_Suspended(_s,_p);
-    RS_PauseMusic(_s.audio,_pause);
-    if(_pause){RS_RealmProtect(_s);return;}
+    if(_s.travelling)DoG_Arrive(_s,_p);
+    var _pause=DoG_Suspended(_s,_p);
+    DoG_PauseMusic(_s.audio,_pause);
+    if(_pause){DoG_RealmProtect(_s);return;}
     var _dt=variable_global_get("__DT");
     if (_dt<=0)return;
     _s.banner=max(0,_s.banner-min(3,_dt));
-    if(_s.active)RS_Update(_s,_p,min(3,_dt));
+    if(_s.active)DoG_Update(_s,_p,min(3,_dt));
     _s.hue+=min(3,_dt);
-    RS_WordsTick(_s,min(3,_dt));
-    RS_Audio(_s,min(3,_dt));
-    RS_RealmProtect(_s);
+    DoG_WordsTick(_s,min(3,_dt));
+    DoG_Audio(_s,min(3,_dt));
+    DoG_RealmProtect(_s);
 });
 
 OnModDraw(function(){
-    var _s=global.RiftSerpent;
+    var _s=global.DevourerOfGods;
     if(!_s.active || _s.travelling)return;
-    RS_RealmRelease(_s);
+    DoG_RealmRelease(_s);
     // The native carried-item layer resumes once the brief use pose ends.
     // Omit only the airborne prop while the player is drawn this frame.
     if(_s.mode=="unseal" && _s.age>=_s.intro.cast && instance_exists(_s.player)){
@@ -119,13 +119,13 @@ OnModDraw(function(){
 // The native world pass still has furniture depth and depth writes enabled.
 // Temporarily ignore them for the airborne encounter only. Keep the real camera.
 OnModDrawEnd(function() {
-    var _s=global.RiftSerpent;
+    var _s=global.DevourerOfGods;
     if(!is_undefined(_s.hiddenProp)){
         if(instance_exists(_s.player))_s.player.carryingItem=_s.hiddenProp;
         _s.hiddenProp=undefined;
     }
     if (!_s.active || _s.travelling || !instance_exists(MY_PLAYER) || MINIMAP.fullscreen) return;
-    if(RS_OpeningVisible(_s) && RS_Suspended(_s,MY_PLAYER))return;
+    if(DoG_OpeningVisible(_s) && DoG_Suspended(_s,MY_PLAYER))return;
     if(_s.mode=="unseal" && ((_s.age>=_s.intro.pass && _s.age<_s.intro.returnAt) ||
         (_s.age>=_s.intro.covered && _s.age<_s.intro.reverse)))return;
     var _col=draw_get_color(),_alpha=draw_get_alpha();
@@ -134,8 +134,8 @@ OnModDrawEnd(function() {
     gpu_set_ztestenable(false);
     gpu_set_zwriteenable(false);
     gpu_set_texfilter(false);
-    RS_World(_s);
-    RS_DrawOrbs(_s);
+    DoG_World(_s);
+    DoG_DrawOrbs(_s);
     gpu_set_texfilter(_filter);
     gpu_set_zwriteenable(_write);
     gpu_set_ztestenable(_test);
@@ -143,29 +143,29 @@ OnModDrawEnd(function() {
 });
 
 OnModDrawGUIEnd(function(){
-    var _s=global.RiftSerpent;
+    var _s=global.DevourerOfGods;
     if(is_undefined(_s.art)){
         _s.art=@ART@;
         _s.icon=_s.art.token;
     }
     if(_s.travelling || (!_s.active && _s.banner<=0 && _s.line<0) || !instance_exists(MY_PLAYER) || !MINIMAP.initialized)return;
     var _col=draw_get_color(),_alpha=draw_get_alpha();
-    if(RS_OpeningVisible(_s)){
-        if(!RS_Suspended(_s,MY_PLAYER) && _s.mode=="unseal"){
+    if(DoG_OpeningVisible(_s)){
+        if(!DoG_Suspended(_s,MY_PLAYER) && _s.mode=="unseal"){
             var _filter=gpu_get_texfilter();
             gpu_set_texfilter(false);
-            RS_Curtain(_s);
+            DoG_Curtain(_s);
             gpu_set_texfilter(_filter);
         }
         draw_set_alpha(_alpha);draw_set_color(_col);
         return;
     }
-    if(_s.active && !MINIMAP.teleportMode)RS_Map(_s);
+    if(_s.active && !MINIMAP.teleportMode)DoG_Map(_s);
     if(!MINIMAP.fullscreen){
-        if(_s.active || _s.banner>0)RS_Hud(_s);
-        if(_s.mode=="shift")RS_Narrate(_s);
-        if(_s.line>=0)RS_Taunt(_s);
-        if(_s.mode=="death")RS_LastWords(_s);
+        if(_s.active || _s.banner>0)DoG_Hud(_s);
+        if(_s.mode=="shift")DoG_Narrate(_s);
+        if(_s.line>=0)DoG_Taunt(_s);
+        if(_s.mode=="death")DoG_LastWords(_s);
     }
     draw_set_alpha(_alpha);draw_set_color(_col);
 });

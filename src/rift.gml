@@ -1,27 +1,27 @@
-function RS_Smooth(_v) {
+function DoG_Smooth(_v) {
     var _t=clamp(_v,0,1);
     return _t*_t*(3-2*_t);
 }
 
 // Vortex intake opens once. Fractures finish before the head moves.
-function RS_Aperture(_time){
+function DoG_Aperture(_time){
     var _t=clamp(_time/7,0,1);
     return 1-(1-_t)*(1-_t)*(1-_t);
 }
 
-function RS_Mouth(_s,_age){
+function DoG_Mouth(_s,_age){
     var _expand=_s.entry?5:4;
-    return RS_Smooth((_age-(_s.lock-5-_expand))/_expand);
+    return DoG_Smooth((_age-(_s.lock-5-_expand))/_expand);
 }
 
-function RS_Gate(_s,_size,_tilt){
+function DoG_Gate(_s,_size,_tilt){
     var _x=_s.gx,_y=_s.gy,_age=_s.age,_c=_s.cracks;
     if(_age<_c[0])return;
     var _lead=(_age-_c[0])/(_c[2]-_c[0]);
-    var _growth=.19*RS_Smooth((_age-_c[0]+1)/5)+.61*RS_Smooth(_lead)+.20*RS_Smooth((_age-_c[1]+1)/8);
+    var _growth=.19*DoG_Smooth((_age-_c[0]+1)/5)+.61*DoG_Smooth(_lead)+.20*DoG_Smooth((_age-_c[1]+1)/8);
     var _wide=_s.entry || _s.gateKind=="counter";
-    var _spread=lerp(.008+.034*_growth,_wide?1:.13,RS_Mouth(_s,_age));
-    RS_Rend(_s,_x,_y,_growth,_spread,_size,_tilt,1);
+    var _spread=lerp(.008+.034*_growth,_wide?1:.13,DoG_Mouth(_s,_age));
+    DoG_Rend(_s,_x,_y,_growth,_spread,_size,_tilt,1);
     var _i=_age<_c[1]?0:(_age<_c[2]?1:2);
     var _beat=_age-_c[_i];
     if(_beat>=8)return;
@@ -35,7 +35,7 @@ function RS_Gate(_s,_size,_tilt){
     draw_sprite_ext(_s.art.flare,0,_x,_y,1.78*_scale*_a,2.8*_scale*_a,_tilt,_s.ice,_a);
 }
 
-function RS_Sky(_s) {
+function DoG_Sky(_s) {
     var _w=display_get_gui_width()/GUI_SCALE,_h=display_get_gui_height()/GUI_SCALE;
     var _x=CAMERA_X,_y=CAMERA_Y;
     var _t=_s.clock;
@@ -43,44 +43,44 @@ function RS_Sky(_s) {
     var _density=_late?.52:.38;
     var _base=_late?merge_color(_s.plum,make_color_rgb(4,16,39),_s.star):_s.navy;
     if(!_late && _s.mode=="hunt"){
-        var _pursuit=RS_Smooth(_s.age/30)*(1-RS_Smooth((_s.age-296)/30));
+        var _pursuit=DoG_Smooth(_s.age/30)*(1-DoG_Smooth((_s.age-296)/30));
         _base=merge_color(_s.navy,_s.plum,_pursuit);
         _density+=.07*_pursuit;
     }
     if(!_late && _s.mode=="drift"){
-        var _cool=RS_Smooth(_s.age/34);
+        var _cool=DoG_Smooth(_s.age/34);
         if(_s.afterWall)_density=lerp(.67,_density,_cool);
-        _base=merge_color(_s.navy,make_color_rgb(10,54,87),_cool*(1-RS_Smooth((_s.age-205)/35)));
+        _base=merge_color(_s.navy,make_color_rgb(10,54,87),_cool*(1-DoG_Smooth((_s.age-205)/35)));
     }
     if(_s.mode=="unseal"){
         var _c=_s.intro;
         // Keep the native daylight for the throw, spin and ignition.
         // Introduce the sky only once the camera starts climbing.
         if(_s.age<=_c.lift)return;
-        if(_s.age<_c.pass)_density=.56*RS_Smooth((_s.age-_c.lift)/(_c.pass-_c.lift));
-        else if(_s.age<_c.reverse)_density=.82*(1-RS_Smooth((_s.age-_c.returnAt)/(_c.landed-_c.returnAt)));
+        if(_s.age<_c.pass)_density=.56*DoG_Smooth((_s.age-_c.lift)/(_c.pass-_c.lift));
+        else if(_s.age<_c.reverse)_density=.82*(1-DoG_Smooth((_s.age-_c.returnAt)/(_c.landed-_c.returnAt)));
         else _density=.82;
         if(_density<=0)return;
     }
-    if(_s.mode=="gate")_density+=.26*RS_Smooth(_s.age/_s.lock);
-    if(_s.mode=="rush")_density+=(_s.entry?.44:.26)*(1-RS_Smooth(_s.distance/_s.dashLength));
-    if(_s.mode=="bank" || _s.mode=="sink")_density+=.16*(_late || _s.mode=="sink"?1:RS_Smooth(_s.age/36));
+    if(_s.mode=="gate")_density+=.26*DoG_Smooth(_s.age/_s.lock);
+    if(_s.mode=="rush")_density+=(_s.entry?.44:.26)*(1-DoG_Smooth(_s.distance/_s.dashLength));
+    if(_s.mode=="bank" || _s.mode=="sink")_density+=.16*(_late || _s.mode=="sink"?1:DoG_Smooth(_s.age/36));
     if(_s.mode=="shift"){
-        _density=.54+.31*RS_Smooth(_s.age/52)-.27*RS_Smooth((_s.age-235)/85);
-        _base=merge_color(_s.abyss,_s.plum,RS_Smooth((_s.age-210)/104));
+        _density=.54+.31*DoG_Smooth(_s.age/52)-.27*DoG_Smooth((_s.age-235)/85);
+        _base=merge_color(_s.abyss,_s.plum,DoG_Smooth((_s.age-210)/104));
     }
     if(_s.gateKind=="chain" && _s.stage=="crisis"){
         var _void=0;
-        if(_s.mode=="sink")_void=RS_Smooth(1-(_s.endAt+_s.length-_s.distance)/970);
+        if(_s.mode=="sink")_void=DoG_Smooth(1-(_s.endAt+_s.length-_s.distance)/970);
         if(_s.mode=="gate" || _s.mode=="rush" || _s.mode=="slip")_void=1;
-        if(_s.mode=="hunt")_void=1-RS_Smooth(_s.age/38);
+        if(_s.mode=="hunt")_void=1-DoG_Smooth(_s.age/38);
         _density=lerp(_density,.73+.06*dsin(_s.clock*1.55),_void);
         _base=merge_color(_base,make_color_rgb(33,4,59),_void);
     }
-    if(_s.mode=="beams" || _s.mode=="circle")_density=lerp(_density,.67,RS_Smooth(_s.orbitTime/45));
+    if(_s.mode=="beams" || _s.mode=="circle")_density=lerp(_density,.67,DoG_Smooth(_s.orbitTime/45));
     if(_s.mode=="death"){
         var _since=_s.age-_s.detonate;
-        _density=(.52+.37*RS_Smooth(_s.age/42)+.06*RS_Smooth((_since+38)/38))*(1-RS_Smooth(_since/72));
+        _density=(.52+.37*DoG_Smooth(_s.age/42)+.06*DoG_Smooth((_since+38)/38))*(1-DoG_Smooth(_since/72));
     }
     draw_set_alpha(_density);draw_set_color(_base);
     draw_rectangle(_x-20,_y-20,_x+_w+20,_y+_h+20,false);
@@ -108,14 +108,14 @@ function RS_Sky(_s) {
 
 // A small offshoot can grow only from a completed corner. All light
 // follows the advancing tip, leaving a dim stable fracture behind.
-function RS_SplinterLine(_s,_x,_y,_angle,_side,_scale,_time,_tone,_a){
+function DoG_SplinterLine(_s,_x,_y,_angle,_side,_scale,_time,_tone,_a){
     for(var _k=0;_k<3;_k++){
-        var _u=RS_Smooth(_time-_k);
+        var _u=DoG_Smooth(_time-_k);
         if(_u<=0)break;
         var _dir=_angle+_side*(_k==1?69:33);
         var _len=(14-2*_k)*_u*_scale;
         var _xx=_x+lengthdir_x(_len,_dir),_yy=_y+lengthdir_y(_len,_dir);
-        RS_Line(_x,_y,_xx,_yy,1,_tone,(.62-.14*_k)*_a);
+        DoG_Line(_x,_y,_xx,_yy,1,_tone,(.62-.14*_k)*_a);
         if(_u<1)draw_sprite_ext(_s.art.flare,0,_xx,_yy,.21,.21,_dir,_s.ice,.70*_a);
         _x=_xx;_y=_yy;
     }
@@ -123,7 +123,7 @@ function RS_SplinterLine(_s,_x,_y,_angle,_side,_scale,_time,_tone,_a){
 
 // A branch starts only when the propagating fault reaches its junction.
 // The unbroken part of the branch keeps the same bends for the entire shot.
-function RS_Branch(_s,_x,_y,_i,_side,_scale,_tilt,_growth,_power){
+function DoG_Branch(_s,_x,_y,_i,_side,_scale,_tilt,_growth,_power){
     var _root=_side<0?(_i==2 || _i==5 || _i==7 || _i==10):(_i==4 || _i==8 || _i==11 || _i==13);
     if(!_root)return;
     var _start=.19+.081*abs(_i-7)+(_side>0?.035:0);
@@ -143,45 +143,45 @@ function RS_Branch(_s,_x,_y,_i,_side,_scale,_tilt,_growth,_power){
     var _n=abs(_i-7)<3?5:4;
     var _angle=(_side<0?180:0)+_tilt*.55-_side*(_i-7)*6.1;
     for(var _j=0;_j<_n;_j++){
-        var _progress=RS_Smooth(_time-_j);
+        var _progress=DoG_Smooth(_time-_j);
         if(_progress<=0)break;
         var _a=_angle+(_j mod 2==0?1:-1)*(24+11*dcos(_i*77+_j*151));
         var _d=(19+5*dsin(_i*71+_j*91))*_scale*_progress;
         var _bx=_x+lengthdir_x(_d,_a),_by=_y+lengthdir_y(_d,_a);
         var _weight=1-.72*_j/_n;
-        RS_Line(_x,_y,_bx,_by,2.8*_weight,_s.navy,.65*_power);
-        if(_intro)RS_Line(_x,_y,_bx,_by,3.6*_weight,_tone,.14*_power);
+        DoG_Line(_x,_y,_bx,_by,2.8*_weight,_s.navy,.65*_power);
+        if(_intro)DoG_Line(_x,_y,_bx,_by,3.6*_weight,_tone,.14*_power);
         var _width=_intro?1.58:1.2;
-        RS_Line(_x,_y,_bx,_by,_width*_weight,merge_color(_tone,_s.ice,.44),_power*(.38+.47*_weight));
+        DoG_Line(_x,_y,_bx,_by,_width*_weight,merge_color(_tone,_s.ice,.44),_power*(.38+.47*_weight));
         if(_time<_j+1.45){
-            var _tip=_intro?.47*(1-RS_Smooth((_time-_j-1)/.45)):.38;
+            var _tip=_intro?.47*(1-DoG_Smooth((_time-_j-1)/.45)):.38;
             draw_sprite_ext(_s.art.flare,0,_bx,_by,_tip,_tip,_a,_s.ice,_power);
         }
         if(_intro && _j==1 && _time>2 && _i!=2 && _i!=13){
-            var _fade=1-RS_Smooth((_s.age-_c.widen)/(_c.full-_c.widen));
-            RS_SplinterLine(_s,_bx,_by,_angle,_i<7?-_side:_side,_scale,(_time-2)*.89,_tone,_fade*_power);
+            var _fade=1-DoG_Smooth((_s.age-_c.widen)/(_c.full-_c.widen));
+            DoG_SplinterLine(_s,_bx,_by,_angle,_i<7?-_side:_side,_scale,(_time-2)*.89,_tone,_fade*_power);
         }
         _x=_bx;_y=_by;
     }
 }
 
-function RS_Rend(_s,_x,_y,_growth,_open,_scale,_tilt,_power){
+function DoG_Rend(_s,_x,_y,_growth,_open,_scale,_tilt,_power){
     var _art=_s.art,_sn=dsin(_tilt),_cs=dcos(_tilt);
     var _zig=[11,3,9,-5,4,-10,-3,0,-9,5,-5,6,-9,-2,-14];
     var _vpos=[-100,-85,-71,-56,-46,-27,-13,0,11,29,39,59,69,83,100];
     var _width=[0,14,20,31,42,49,58,63,57,55,44,32,19,11,0];
-    var _charge=RS_Smooth((_open-.05)/.85);
+    var _charge=DoG_Smooth((_open-.05)/.85);
     var _impact=_s.entry && _s.clock>=_s.intro.widen && _s.clock<_s.intro.full+21;
     var _delta=_impact?_s.clock-_s.intro.full:0;
     var _snap=_impact?clamp((_open-.184)/.816,0,1):0;
     var _intro=_s.mode=="unseal";
     if(_intro){
         var _c=_s.intro;
-        var _split=RS_Smooth((_s.age-_c.fork)/(_c.fracture-_c.fork));
+        var _split=DoG_Smooth((_s.age-_c.fork)/(_c.fracture-_c.fork));
         var _surge=clamp((_s.age-_c.outerFork)/(_c.fracture-_c.outerFork),0,1);
     }
     var _floor=merge_color(_s.navy,_s.ocean,.37+.11*dsin(_s.clock*3));
-    if(_charge>0)RS_Bloom(_art,_x,_y,2.2*_scale,_s.violet,.26*_charge*_power);
+    if(_charge>0)DoG_Bloom(_art,_x,_y,2.2*_scale,_s.violet,.26*_charge*_power);
     for(var _side=-1;_side<=1;_side+=2){
         var _tone=_side<0?_s.cyan:_s.lilac;
         if(_intro)_tone=merge_color(_s.ice,_tone,.14+.86*_split);
@@ -199,7 +199,7 @@ function RS_Rend(_s,_x,_y,_growth,_open,_scale,_tilt,_power){
             var _push=_side*_width[_i]*_scale*_fold*(1+.09*dsin(_i*112+_side*39));
             var _rx=_midX+_cs*_push,_ry=_midY-_sn*_push;
             var _distance=max(abs(_f),abs(_f-1));
-            var _progress=RS_Smooth((_intro?7:8)*_growth-_distance+1);
+            var _progress=DoG_Smooth((_intro?7:8)*_growth-_distance+1);
             if(_i>0 && _progress>0){
                 var _x0=_lx,_y0=_ly,_x1=_rx,_y1=_ry;
                 if(_f<=0){
@@ -219,37 +219,37 @@ function RS_Rend(_s,_x,_y,_growth,_open,_scale,_tilt,_power){
                     var _tipX=(_rx+_lx)*.5+_cs*_z,_tipY=(_ry+_ly)*.5-_sn*_z;
                     draw_set_alpha(_power*_charge*(.31+.19*_light));
                     draw_triangle(_lx,_ly,_rx,_ry,_tipX,_tipY,false);
-                    RS_Line(_x0,_y0,_tipX,_tipY,1.0,_tone,.78*_power*_charge);
-                    RS_Line(lerp(_mx,_lx,.84),lerp(_my,_ly,.84),lerp(_midX,_rx,.84),
+                    DoG_Line(_x0,_y0,_tipX,_tipY,1.0,_tone,.78*_power*_charge);
+                    DoG_Line(lerp(_mx,_lx,.84),lerp(_my,_ly,.84),lerp(_midX,_rx,.84),
                         lerp(_midY,_ry,.84),1.18,_tone,_power*_charge*(.36+.39*_light));
                 }
                 var _thickness=_scale;
                 if(_intro)_thickness*=.57+.43*_split;
-                RS_Line(_x0,_y0,_x1,_y1,9*_thickness,_tone,.18*_power);
-                RS_Line(_x0,_y0,_x1,_y1,3.2*_thickness,_tone,.94*_power);
-                RS_Line(_x0,_y0,_x1,_y1,1.35*_thickness,_s.ice,_power*(.71+.29*_light));
+                DoG_Line(_x0,_y0,_x1,_y1,9*_thickness,_tone,.18*_power);
+                DoG_Line(_x0,_y0,_x1,_y1,3.2*_thickness,_tone,.94*_power);
+                DoG_Line(_x0,_y0,_x1,_y1,1.35*_thickness,_s.ice,_power*(.71+.29*_light));
                 if(_intro && _side==1 && _progress<1){
                     var _tx=_f<=0?_x0:_x1,_ty=_f<=0?_y0:_y1;
                     draw_sprite_ext(_art.spark,0,_tx,_ty,.27,.27,_tilt,_s.aqua,.54);
                     draw_sprite_ext(_art.flare,0,_tx,_ty,.52,.52,_tilt,_s.ice,.94);
                 }
                 if(_intro && _surge>0 && _surge<1){
-                    var _intensity=1-RS_Smooth(abs(_distance-8*(1-_surge))*.55);
-                    RS_Line(_x0,_y0,_x1,_y1,5*_scale,_tone,.24*_intensity);
-                    RS_Line(_x0,_y0,_x1,_y1,1.8*_scale,c_white,.82*_intensity);
+                    var _intensity=1-DoG_Smooth(abs(_distance-8*(1-_surge))*.55);
+                    DoG_Line(_x0,_y0,_x1,_y1,5*_scale,_tone,.24*_intensity);
+                    DoG_Line(_x0,_y0,_x1,_y1,1.8*_scale,c_white,.82*_intensity);
                     // A single traveling reflection runs back down each arm.
                     // Its two fronts meet just as the banks start to part.
                     var _along=7*_surge+_distance-7;
                     if(_side==1 && _along>=0 && _along<1){
                         if(_f>0)_along=1-_along;
                         var _px=lerp(_x0,_x1,_along),_py=lerp(_y0,_y1,_along);
-                        var _fade=RS_Smooth(_surge/.12);
-                        RS_Bloom(_art,_px,_py,.61,_f>0?_s.cyan:_s.violet,.53*_fade);
+                        var _fade=DoG_Smooth(_surge/.12);
+                        DoG_Bloom(_art,_px,_py,.61,_f>0?_s.cyan:_s.violet,.53*_fade);
                         draw_sprite_ext(_art.flare,0,_px,_py,.74,.56,_tilt,_s.ice,_fade);
                     }
                 }
-                if(_progress==1)RS_Branch(_s,_rx,_ry,_i,_side,_scale,_tilt,_growth,_power);
-                if(_impact)RS_TornEdge(_s,_rx,_ry,_i,_side,_tilt,_tone,_delta);
+                if(_progress==1)DoG_Branch(_s,_rx,_ry,_i,_side,_scale,_tilt,_growth,_power);
+                if(_impact)DoG_TornEdge(_s,_rx,_ry,_i,_side,_tilt,_tone,_delta);
             }
             _mx=_midX;_my=_midY;_lx=_rx;_ly=_ry;
         }
@@ -268,7 +268,7 @@ function RS_Rend(_s,_x,_y,_growth,_open,_scale,_tilt,_power){
     gpu_set_blendmode_ext_sepalpha(_blend[0],_blend[1],_blend[2],_blend[3]);
 }
 
-function RS_Vortex(_s,_x,_y,_power,_alpha){
+function DoG_Vortex(_s,_x,_y,_power,_alpha){
     if(_power<=0)return;
     var _art=_s.art;
     var _spin=4.4*_s.clock;
@@ -285,8 +285,8 @@ function RS_Vortex(_s,_x,_y,_power,_alpha){
             var _r=(96+7*dsin(_a*3+_s.clock*2))*_f*_power;
             var _px=_x+lengthdir_x(_r,_a),_py=_y+lengthdir_y(_r*.81,_a);
             var _opacity=_alpha*(.64+.25*dsin(180*_f));
-            RS_Line(_lx,_ly,_px,_py,7,_c,.28*_opacity);
-            RS_Line(_lx,_ly,_px,_py,2,_c,_opacity);
+            DoG_Line(_lx,_ly,_px,_py,7,_c,.28*_opacity);
+            DoG_Line(_lx,_ly,_px,_py,2,_c,_opacity);
             _lx=_px;_ly=_py;
         }
     }
@@ -294,19 +294,19 @@ function RS_Vortex(_s,_x,_y,_power,_alpha){
     gpu_set_blendmode_ext_sepalpha(_old[0],_old[1],_old[2],_old[3]);
 }
 
-function RS_Between(_s){
-    var _t=_s.age,_power=1-RS_Smooth(_t/14);
+function DoG_Between(_s){
+    var _t=_s.age,_power=1-DoG_Smooth(_t/14);
     if(_power>0){
-        RS_Portal(_s,_s.sx,_s.sy,1,_power);
+        DoG_Portal(_s,_s.sx,_s.sy,1,_power);
         // BrightFlash has opaque black corners, just like the other glow maps.
         var _blend=gpu_get_blendmode_ext_sepalpha();
         gpu_set_blendmode(bm_add);
         draw_sprite_ext(_s.art.flash,0,_s.sx,_s.sy,1.83,.4,0,_s.ice,_power*.76);
         gpu_set_blendmode_ext_sepalpha(_blend[0],_blend[1],_blend[2],_blend[3]);
     }
-    RS_StellarVeil(_s);
-    var _u=RS_Smooth((_t-_s.shiftStart+18)/85);
-    RS_CleaveSky(_s);
+    DoG_StellarVeil(_s);
+    var _u=DoG_Smooth((_t-_s.shiftStart+18)/85);
+    DoG_CleaveSky(_s);
     var _cx=CAMERA_X+display_get_gui_width()/GUI_SCALE/2;
     var _cy=CAMERA_Y+display_get_gui_height()/GUI_SCALE/2;
     var _prev=gpu_get_blendmode_ext_sepalpha();

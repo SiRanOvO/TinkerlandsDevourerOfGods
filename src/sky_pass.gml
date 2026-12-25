@@ -1,18 +1,18 @@
 // The void is a full-screen shot. It has its own depth and parallax, and
 // never exposes an enemy to the world, weapons, damage or minimap.
-function RS_DeepSky(_s,_t,_alpha){
+function DoG_DeepSky(_s,_t,_alpha){
     var _c=_s.intro,_art=_s.art,_w=display_get_gui_width(),_h=display_get_gui_height();
     var _z=_w/640;
-    var _ramp=RS_Smooth((_t-_c.lift-9)/(_c.pass-_c.lift+5));
+    var _ramp=DoG_Smooth((_t-_c.lift-9)/(_c.pass-_c.lift+5));
     var _time=_t-_c.pass;
     var _drift=_time*.17+27*dsin(_time*.77);
-    var _down=RS_Smooth((_t-_c.returnAt)/(_c.landed-_c.returnAt));
+    var _down=DoG_Smooth((_t-_c.returnAt)/(_c.landed-_c.returnAt));
     var _lift=(1-_ramp-_down)*_h*.48;
     draw_set_alpha(_alpha);draw_set_color(_s.abyss);
     draw_rectangle(0,0,_w,_h,false);
     var _old=gpu_get_blendmode_ext_sepalpha();
     gpu_set_blendmode(bm_add);
-    var _veil=.69-.19*RS_Smooth((_time-69)/66);
+    var _veil=.69-.19*DoG_Smooth((_time-69)/66);
     var _backlight=dsin(180*clamp((_time-16)/111,0,1));
     var _x=_w*.5+_drift*_z,_y=_h*.51+_lift;
     draw_sprite_ext(_art.glow,0,_x,_y,5*_z,2.7*_z,14,_s.ocean,.36*_veil*_alpha);
@@ -41,14 +41,14 @@ function RS_DeepSky(_s,_t,_alpha){
             draw_rectangle(_xx,_yy,_xx+_haze,_yy+_haze,false);
         }
         var _trail=1-_ramp-2.6*_down*(1-_down);
-        if(_trail!=0 && _i mod 2==0)RS_Line(_xx,_yy,_xx,_yy+_layer*15*_z*_trail,_z*.72,_tone,_a);
+        if(_trail!=0 && _i mod 2==0)DoG_Line(_xx,_yy,_xx,_yy+_layer*15*_z*_trail,_z*.72,_tone,_a);
     }
     gpu_set_blendmode_ext_sepalpha(_old[0],_old[1],_old[2],_old[3]);
 }
 
 // Draw this exactly once, between the far and near parts of the spine.
-function RS_LunarOrb(_s,_x,_y,_k,_u,_a){
-    _a=RS_Smooth((_a-.36)/.64);
+function DoG_LunarOrb(_s,_x,_y,_k,_u,_a){
+    _a=DoG_Smooth((_a-.36)/.64);
     if(_a<=0)return;
     var _art=_s.art;
     var _old=gpu_get_blendmode_ext_sepalpha();
@@ -63,7 +63,7 @@ function RS_LunarOrb(_s,_x,_y,_k,_u,_a){
     draw_sprite_ext(_art.lunar,0,_x,_y,_k,_k,0,_dust,_a);
 }
 
-function RS_SkyPass(_s,_t,_alpha){
+function DoG_SkyPass(_s,_t,_alpha){
     var _c=_s.intro,_art=_s.art,_path=_s.skyTrack;
     // The moon stays almost stationary. The rear of the animal slips
     // behind it and the jaws cut across the illuminated face on the return.
@@ -78,8 +78,8 @@ function RS_SkyPass(_s,_t,_alpha){
     var _f=_pos-_j,_pose0=_path[_j],_pose1=_path[_j+1];
     var _ink=make_color_rgb(64,72,112),_rim=make_color_rgb(207,219,255);
     var _cold=make_color_rgb(134,217,255);
-    var _a=RS_Smooth((_alpha-.70)/.30);
-    var _lift=1-RS_Smooth((_t-_c.lift-9)/(_c.pass-_c.lift+5))-RS_Smooth((_t-_c.returnAt)/(_c.landed-_c.returnAt));
+    var _a=DoG_Smooth((_alpha-.70)/.30);
+    var _lift=1-DoG_Smooth((_t-_c.lift-9)/(_c.pass-_c.lift+5))-DoG_Smooth((_t-_c.returnAt)/(_c.landed-_c.returnAt));
     var _mx=round(_w*.5+_z*(12-22*_u)),_my=round(_h*(.474+.29*_lift));
     var _mk=(.727+.042*_u)*_z;
     var _moon=false;
@@ -92,18 +92,18 @@ function RS_SkyPass(_s,_t,_alpha){
         var _size=lerp(_v[2],_b[2],_f);
         var _r=lerp(_v[3],_b[3],_f);
         if(!_moon && _size>=@MOON_PLANE@){
-            RS_LunarOrb(_s,_mx,_my,_mk,_u,_alpha);
+            DoG_LunarOrb(_s,_mx,_my,_mk,_u,_alpha);
             _moon=true;
         }
-        var _near=RS_Smooth((_size-.19)/.61);
-        var _k=_size*_z*(1.30-.25*RS_Smooth((_size-.21)/1.15));
-        var _width=_k*(1-.27*RS_Smooth((_i-(_n-8))/7));
+        var _near=DoG_Smooth((_size-.19)/.61);
+        var _k=_size*_z*(1.30-.25*DoG_Smooth((_size-.21)/1.15));
+        var _width=_k*(1-.27*DoG_Smooth((_i-(_n-8))/7));
         // Adjacent masks overlap at every visible joint. An overlaid spine
         // would put an opaque band across the preceding plate.
         if(_x< -150*_k || _x>_w+150*_k || _y< -150*_k || _y>_h+150*_k)continue;
         // Steel emerges from the distance first. A single traveling band
         // picks out the inlays as the crown and then the ribs clear the limb.
-        var _lit=1-RS_Smooth(point_distance(_x,_y,_mx,_my)/(301*_mk));
+        var _lit=1-DoG_Smooth(point_distance(_x,_y,_mx,_my)/(301*_mk));
         var _reflection=sqr(max(0,dcos((_x-_mx)*.255/_z+(_y-_my)*.120/_z-(_u-.5)*168)));
         var _light=clamp(.11+.44*_near+.30*_reflection+.14*_lit,0,1);
         if(!_moon)_light*=.44;
@@ -113,15 +113,15 @@ function RS_SkyPass(_s,_t,_alpha){
             var _glint=dsin(180*clamp((_u-.382)/.233,0,1));
             _c.crown=merge_color(_tint,c_white,.21+.48*_glint);
             _c.halo=.55+.44*_glint;
-            _c.jaw=7+23*RS_Smooth((_u-.324)/.155)-18*RS_Smooth((_u-.522)/.09);
-            RS_Bloom(_art,_x,_y,1.56*_k,_s.violet,(.26+.27*_glint)*_a);
-            RS_Head(_s,_x,_y,_r,_k*1.09,_a);
+            _c.jaw=7+23*DoG_Smooth((_u-.324)/.155)-18*DoG_Smooth((_u-.522)/.09);
+            DoG_Bloom(_art,_x,_y,1.56*_k,_s.violet,(.26+.27*_glint)*_a);
+            DoG_Head(_s,_x,_y,_r,_k*1.09,_a);
             if(_glint>0){
                 // The violet crown inlay is centered at (65,152) on the
                 // supplied 134 x 196 head, relative to its (67,98) pivot.
                 var _kx=_x+(54*dsin(_r)-2*dcos(_r))*_k*1.09;
                 var _ky=_y+(54*dcos(_r)+2*dsin(_r))*_k*1.09;
-                RS_Bloom(_art,_kx,_ky,.32*_k,_s.pink,.39*_glint*_a);
+                DoG_Bloom(_art,_kx,_ky,.32*_k,_s.pink,.39*_glint*_a);
                 var _flash=sqr(sqr(_glint));
                 draw_sprite_ext(_art.flare,0,_kx,_ky,.44*_k,.81*_k,_r+45,_s.ice,.82*_flash*_a);
             }
@@ -142,7 +142,7 @@ function RS_SkyPass(_s,_t,_alpha){
             draw_sprite_ext(_art.plate2P,0,_x,_y,_width,1.11*_k,_r,_s.lilac,_sheen*.72*_a);
         }
     }
-    if(!_moon)RS_LunarOrb(_s,_mx,_my,_mk,_u,_alpha);
+    if(!_moon)DoG_LunarOrb(_s,_mx,_my,_mk,_u,_alpha);
     // Thin moving banks of cloud pass in front of the animal.
     draw_sprite_ext(_art.gas2,0,_w*(.08+.35*_u),_h*.75,1.47*_z,.62*_z,19,_s.navy,.52*_a);
     draw_sprite_ext(_art.gas1,0,_w*(.52+.31*_u),_h*.28,2.47*_z,.82*_z,-23,_s.navy,.60*_a);

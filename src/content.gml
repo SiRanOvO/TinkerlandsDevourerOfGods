@@ -1,5 +1,5 @@
 // Database arrays are shared references. Validate the whole batch before appending any rows.
-function RiftSerpent_IndexRows(_db) {
+function DevourerOfGods_IndexRows(_db) {
     var _index = {};
     for (var _i=1; _i<array_length(_db); _i++) {
         var _row = _db[_i];
@@ -8,10 +8,10 @@ function RiftSerpent_IndexRows(_db) {
     return _index;
 }
 
-function RiftSerpent_RegisterContent(_c) {
+function DevourerOfGods_RegisterContent(_c) {
     var _items = variable_global_get("__DB_ITEM"), _objects = variable_global_get("__DB_INTERACTABLE");
     var _tables = variable_global_get("__DB_CRAFT_TABLE"), _recipes = variable_global_get("__DB_RECIPE");
-    var _index = RiftSerpent_IndexRows(_items), _entities = RiftSerpent_IndexRows(_objects), _keys = RiftSerpent_IndexRows(_recipes);
+    var _index = DevourerOfGods_IndexRows(_items), _entities = DevourerOfGods_IndexRows(_objects), _keys = DevourerOfGods_IndexRows(_recipes);
     var _db = asset_get_index("db_item"), _data = _c.data;
     var _fields = variable_global_get("__STR_E_INTERACTABLE_DATA"), _types = variable_global_get("__STR_E_RECIPE_DATA");
     if (_types.product!=2 || _types.craft_table!=3 || _types.recipe!=4 || _types.product_quantity!=5) return "recipe schema";
@@ -71,7 +71,7 @@ function RiftSerpent_RegisterContent(_c) {
         var _api = variable_global_get("__JEI_API");
         if (_api.version==1) {
             var _register = _api.registerRecipeProvider;
-            _register("RiftSerpent:local_materials",RiftSerpent_CompleteIndex);
+            _register("DevourerOfGods:local_materials",DevourerOfGods_CompleteIndex);
         }
     }
     return "ok";
@@ -79,8 +79,8 @@ function RiftSerpent_RegisterContent(_c) {
 
 // Native crafting uses a mod key for an ingredient. JEI v1 indexes numeric rows.
 // Complete only our own native records in the catalog currently being constructed.
-function RiftSerpent_CompleteIndex(_work) {
-    var _links = variable_global_get("__RiftSerpent_Content").indexLinks;
+function DevourerOfGods_CompleteIndex(_work) {
+    var _links = variable_global_get("__DevourerOfGods_Content").indexLinks;
     var _dictionary = variable_global_get("__DICTIONARY_DB_ITEM__");
     for (var _i=0; _i<array_length(_links); _i++) {
         var _link = _links[_i];
@@ -105,13 +105,13 @@ function RiftSerpent_CompleteIndex(_work) {
     }
 }
 
-function RiftSerpent_ContentLanguage(_c) {
-    var _items = variable_global_get("__DB_ITEM"), _zh = RiftSerpent_Chinese();
+function DevourerOfGods_ContentLanguage(_c) {
+    var _items = variable_global_get("__DB_ITEM"), _zh = DevourerOfGods_Chinese();
     var _dictionary = variable_global_get("__DICTIONARY_DB_ITEM__"), _glyphs = "", _index = undefined;
     for (var _i=0; _i<array_length(_c.items); _i++) {
         var _entry = _c.items[_i], _item = _items[_entry.id];
         if (_item[1] != _entry.key) {
-            if (is_undefined(_index)) _index = RiftSerpent_IndexRows(_items);
+            if (is_undefined(_index)) _index = DevourerOfGods_IndexRows(_items);
             var _id = variable_struct_get(_index,_entry.key);
             if (is_undefined(_id)) return "missing item: "+_entry.key;
             _entry.id = _id;
@@ -138,20 +138,20 @@ function RiftSerpent_ContentLanguage(_c) {
 }
 
 OnModLoad(function() {
-    variable_global_set("__RiftSerpent_Content",{data:json_parse(@CONTENT@),status:"new",items:[],recipes:{},indexLinks:[],locale:-1});
+    variable_global_set("__DevourerOfGods_Content",{data:json_parse(@CONTENT@),status:"new",items:[],recipes:{},indexLinks:[],locale:-1});
 });
 OnModUpdate(function() {
-    var _c = variable_global_get("__RiftSerpent_Content");
+    var _c = variable_global_get("__DevourerOfGods_Content");
     if (_c.status=="new") {
         // ModList rebuilds the native material list while applying its initial
         // filter. It must finish before recipes with keyed ingredients appear.
         if (variable_global_exists("__ML_UPDATE__") && (variable_global_get("__ML_APPLIED__") ?? "")==""
             && !instance_exists(MY_PLAYER)) return;
-        _c.status = RiftSerpent_RegisterContent(_c);
-        if (_c.status!="ok") show_debug_message("SIRAN_CONTENT_FAIL RiftSerpent " + _c.status);
+        _c.status = DevourerOfGods_RegisterContent(_c);
+        if (_c.status!="ok") show_debug_message("SIRAN_CONTENT_FAIL DevourerOfGods " + _c.status);
     }
     if (_c.status=="ok" && (_c.locale!=variable_global_get("__LANG_ENUM") || _c.itemTable!=variable_global_get("__DB_ITEM"))) {
-        _c.status = RiftSerpent_ContentLanguage(_c);
-        if (_c.status!="ok") show_debug_message("SIRAN_CONTENT_FAIL RiftSerpent " + _c.status);
+        _c.status = DevourerOfGods_ContentLanguage(_c);
+        if (_c.status!="ok") show_debug_message("SIRAN_CONTENT_FAIL DevourerOfGods " + _c.status);
     }
 });

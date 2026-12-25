@@ -1,6 +1,6 @@
 // Each group tracks early, then retains one world-space origin for the
 // final warning, active rays and afterglow.
-function RS_Group(_s,_delay,_cue){
+function DoG_Group(_s,_delay,_cue){
     var _pair=_s.stage=="second" && _s.mode=="beams" && _s.wave==2;
     var _heavy=_cue=="heavy";
     // The pink axis is still sampled at +18. Additional time is spent
@@ -30,23 +30,23 @@ function RS_Group(_s,_delay,_cue){
     return _group;
 }
 
-function RS_Lane(_group,_angle,_offset,_heavy){
+function DoG_Lane(_group,_angle,_offset,_heavy){
     var _nx=dcos(_angle),_ny=-dsin(_angle);
     array_push(_group.rays,{a:_angle,nx:_nx,ny:_ny,offset:_offset,half:_heavy?17:8,heavy:_heavy});
 }
 
-function RS_Wall(_group,_angle,_pitch,_offcenter){
+function DoG_Wall(_group,_angle,_pitch,_offcenter){
     var _shift=_offcenter?.5:0;
     for(var _i=-4;_i<=4;_i++){
-        RS_Lane(_group,_angle,(_i+_shift)*_pitch,false);
+        DoG_Lane(_group,_angle,(_i+_shift)*_pitch,false);
     }
 }
 
-function RS_Converge(_group,_angle){
-    for(var _i=-2;_i<=2;_i++)RS_Lane(_group,_angle+_i*14,0,false);
+function DoG_Converge(_group,_angle){
+    for(var _i=-2;_i<=2;_i++)DoG_Lane(_group,_angle+_i*14,0,false);
 }
 
-function RS_Wave(_s,_p,_wave){
+function DoG_Wave(_s,_p,_wave){
     _s.mode="beams";_s.age=0;_s.wave=_wave;
     _s.ax=_p.x;_s.ay=_p.y-6;
     _s.volley=[];
@@ -72,13 +72,13 @@ function RS_Wave(_s,_p,_wave){
         // Four tightening cuts. No blast survives the withdrawal.
         _pitch=162-14*_wave;
         var _a=37+_wave*45;
-        var _wall=RS_Group(_s,0,_wave mod 2?"cross":"thin");
-        RS_Wall(_wall,_a,_pitch,false);
-        if(_wave==1)RS_Converge(_wall,_a+90);
-        else RS_Wall(_wall,_a+90,_pitch,_wave==2);
+        var _wall=DoG_Group(_s,0,_wave mod 2?"cross":"thin");
+        DoG_Wall(_wall,_a,_pitch,false);
+        if(_wave==1)DoG_Converge(_wall,_a+90);
+        else DoG_Wall(_wall,_a+90,_pitch,_wave==2);
         if(_wave==3){
-            var _late=RS_Group(_s,_s.rayLive+4,"heavy");
-            RS_Lane(_late,_a+67,0,true);
+            var _late=DoG_Group(_s,_s.rayLive+4,"heavy");
+            DoG_Lane(_late,_a+67,0,true);
         }
         return;
     }
@@ -87,66 +87,66 @@ function RS_Wave(_s,_p,_wave){
     // never overlap in their active frames. Each group owns its aim.
     if(_final && !_last && _wave>0){
         _s.warn=66;_s.trackFor=22;
-        var _first=RS_Group(_s,0,"thin");
-        RS_Converge(_first,_angle+135);
-        if(_wave==1)RS_Wall(_first,_angle+45,146,true);
-        var _second=RS_Group(_s,_wave==1?32:24,"cross");
-        RS_Wall(_second,_angle+45,156,false);
+        var _first=DoG_Group(_s,0,"thin");
+        DoG_Converge(_first,_angle+135);
+        if(_wave==1)DoG_Wall(_first,_angle+45,146,true);
+        var _second=DoG_Group(_s,_wave==1?32:24,"cross");
+        DoG_Wall(_second,_angle+45,156,false);
         if(_wave==2){
-            RS_Wall(_second,_angle-45,156,false);
-            RS_Lane(RS_Group(_s,54,"heavy"),_angle+12,0,true);
+            DoG_Wall(_second,_angle-45,156,false);
+            DoG_Lane(DoG_Group(_s,54,"heavy"),_angle+12,0,true);
         }
         return;
     }
     if(_wave==0){
-        var _grid=RS_Group(_s,0,"thin");
-        RS_Wall(_grid,_angle,_pitch,false);
-        RS_Wall(_grid,_angle+90,_pitch,false);
+        var _grid=DoG_Group(_s,0,"thin");
+        DoG_Wall(_grid,_angle,_pitch,false);
+        DoG_Wall(_grid,_angle+90,_pitch,false);
     }else if(_wave==1){
-        var _cross=RS_Group(_s,0,"cross");
-        RS_Converge(_cross,_angle+135);
-        RS_Wall(_cross,_angle+45,_pitch,true);
+        var _cross=DoG_Group(_s,0,"cross");
+        DoG_Converge(_cross,_angle+135);
+        DoG_Wall(_cross,_angle+45,_pitch,true);
     }else if(!_last){
         // The pink cut has its own tracking, release and contact interval.
         // The gap after the blue grid is 16 ticks for the ordinary
         // second phase and 4 for other patterns.
-        var _diag=RS_Group(_s,0,"cross");
-        RS_Wall(_diag,_angle+45,148,false);
-        RS_Wall(_diag,_angle+135,148,false);
+        var _diag=DoG_Group(_s,0,"cross");
+        DoG_Wall(_diag,_angle+45,148,false);
+        DoG_Wall(_diag,_angle+135,148,false);
         if(_s.phase==2){
-            var _cut=RS_Group(_s,_s.rayLive+4,"heavy");
-            RS_Lane(_cut,_angle+80,0,true);
+            var _cut=DoG_Group(_s,_s.rayLive+4,"heavy");
+            DoG_Lane(_cut,_angle+80,0,true);
         }
     }else{
         // Stagger the tracking windows as well as the shots. The last
         // group can punish a premature sidestep without steering mid-shot.
-        var _fan=RS_Group(_s,0,"thin");
-        RS_Converge(_fan,_angle+90);
-        RS_Wall(_fan,_angle,152,true);
-        var _diamond=RS_Group(_s,28,"cross");
-        RS_Wall(_diamond,_angle+45,162,false);
-        RS_Wall(_diamond,_angle+135,162,false);
-        var _middle=RS_Group(_s,56,"thin");
-        RS_Wall(_middle,_angle,152,true);
-        RS_Lane(_middle,_angle+90,139,false);
-        RS_Lane(_middle,_angle+90,-139,false);
-        var _cut=RS_Group(_s,_middle.delay+_s.rayLive+4,"wheel");
+        var _fan=DoG_Group(_s,0,"thin");
+        DoG_Converge(_fan,_angle+90);
+        DoG_Wall(_fan,_angle,152,true);
+        var _diamond=DoG_Group(_s,28,"cross");
+        DoG_Wall(_diamond,_angle+45,162,false);
+        DoG_Wall(_diamond,_angle+135,162,false);
+        var _middle=DoG_Group(_s,56,"thin");
+        DoG_Wall(_middle,_angle,152,true);
+        DoG_Lane(_middle,_angle+90,139,false);
+        DoG_Lane(_middle,_angle+90,-139,false);
+        var _cut=DoG_Group(_s,_middle.delay+_s.rayLive+4,"wheel");
         _cut.axis=0;
-        RS_Lane(_cut,_cut.axis,0,false);
+        DoG_Lane(_cut,_cut.axis,0,false);
     }
 }
 
 // The initial dark core presses outwards, then tightens into the old
 // heading. Only the first eight ticks can touch the player.
-function RS_PulseHalf(_age){
-    return .85*lerp(19,9,RS_Smooth((_age-2)/7));
+function DoG_PulseHalf(_age){
+    return .85*lerp(19,9,DoG_Smooth((_age-2)/7));
 }
 
-function RS_TrackVolley(_s,_p,_dt){
+function DoG_TrackVolley(_s,_p,_dt){
     var _vx=_s.vx,_vy=_s.vy;
     var _lead=min(8,25/max(.01,point_distance(0,0,_vx,_vy)));
     for(var _i=0;_i<array_length(_s.volley);_i++){
-        var _g=_s.volley[_i],_t=RS_VolleyTime(_s)-_g.delay;
+        var _g=_s.volley[_i],_t=DoG_VolleyTime(_s)-_g.delay;
         // Each pulse is a distinct, straight shot. A new line fires at the
         // next angle. Interpolating these normals would fill the dodge gap.
         if(_g.wheel){
@@ -167,7 +167,7 @@ function RS_TrackVolley(_s,_p,_dt){
             var _r=_g.rays[0];
             var _index=floor((_t-_g.warn)/_g.period);
             _r.a=_g.axis+_g.angleStep*_index;
-            _r.half=RS_PulseHalf((_t-_g.warn) mod _g.period);
+            _r.half=DoG_PulseHalf((_t-_g.warn) mod _g.period);
             _r.nx=dcos(_r.a);_r.ny=-dsin(_r.a);
             continue;
         }
@@ -178,10 +178,10 @@ function RS_TrackVolley(_s,_p,_dt){
     }
 }
 
-function RS_BeamContact(_s,_p){
+function DoG_BeamContact(_s,_p){
     for(var _i=0;_i<array_length(_s.volley);_i++){
         var _group=_s.volley[_i];
-        var _t=RS_VolleyTime(_s)-_group.delay-_group.warn;
+        var _t=DoG_VolleyTime(_s)-_group.delay-_group.warn;
         if(_t<0 || _t>=_group.live)continue;
         if(_group.wheel && _t mod _group.period>=_group.exposure)continue;
         var _x=_p.x-_group.px,_y=_p.y-6-_group.py;
@@ -189,9 +189,9 @@ function RS_BeamContact(_s,_p){
             var _r=_group.rays[_j];
             if(abs(_x*_r.nx+_y*_r.ny-_r.offset)>_r.half || abs(_y*_r.nx-_x*_r.ny)>_s.reach)continue;
             if(!_p.canBeDamaged)return;
-            RS_Source(_s,_p);
+            DoG_Source(_s,_p);
             var _damage=_group.wheel?_s.damage.wheel:(_r.heavy?_s.damage.heavy:_s.damage.beam);
-            RS_Hurt(_s,_p,_damage,_s.emitter,_p.x,_p.y-6);
+            DoG_Hurt(_s,_p,_damage,_s.emitter,_p.x,_p.y-6);
             return;
         }
     }

@@ -1,35 +1,35 @@
 // The supplied HUD is an ornamental skin. A live texture, missing HP,
 // damage trail and flowing glyphs are drawn independently inside it.
-function RS_FormLabel(_s){
+function DoG_FormLabel(_s){
     return _s.title+(_s.phase==1?"  I":"  II");
 }
 
-function RS_Hud(_s) {
+function DoG_Hud(_s) {
     var _z=GUI_SCALE,_x=round(display_get_gui_width()/2),_y=round(29*_z);
     if(!_s.active){
         var _age=_s.victoryTime-_s.banner;
-        var _in=RS_Smooth((_age-6)/30),_out=RS_Smooth(_s.banner/42);
+        var _in=DoG_Smooth((_age-6)/30),_out=DoG_Smooth(_s.banner/42);
         var _alpha=_in*_out;
         if(_alpha<=0)return;
         var _cy=(67+7*(1-_in)-4*(1-_out))*_z;
         var _fontSize=1.17*_z;
-        var _half=RS_Run(_s,_s.won).width*_s.textScale(_fontSize)*.5;
+        var _half=DoG_Run(_s,_s.won).width*_s.textScale(_fontSize)*.5;
         for(var _side=-1;_side<=1;_side+=2){
             var _dx=_half+(9+10*_in)*_z;
             var _sz=(.27+.08*dsin(_age*4))*_z;
             draw_sprite_ext(_s.art.flare,0,_x+_side*_dx,_cy,_sz,_sz,_side*_age,
                 _side>0?_s.magenta:_s.aqua,.89*_alpha);
         }
-        RS_Gradient(_s,_s.won,_x,_cy,_fontSize,_alpha,false,_age,.42,0);
+        DoG_Gradient(_s,_s.won,_x,_cy,_fontSize,_alpha,false,_age,.42,0);
         return;
     }
     if(_s.mode=="shift" || (_s.rebirth && _s.mode=="gate"))return;
-    var _u=(_s.entry || _s.rebirth) && _s.mode=="rush"?RS_Smooth(_s.age/12):1;
-    if(_s.mode=="fold")_u=1-RS_Smooth((_s.age-5)/33);
-    else if(_s.mode=="unfold")_u=RS_Smooth((_s.age-76)/26);
+    var _u=(_s.entry || _s.rebirth) && _s.mode=="rush"?DoG_Smooth(_s.age/12):1;
+    if(_s.mode=="fold")_u=1-DoG_Smooth((_s.age-5)/33);
+    else if(_s.mode=="unfold")_u=DoG_Smooth((_s.age-76)/26);
     else if(!is_undefined(_s.realm))return;
-    if(_s.change && _s.mode=="sink")_u=RS_Smooth((_s.endAt+_s.length-_s.distance)/330);
-    if(_s.mode=="death")_u=1-RS_Smooth((_s.age-12)/31);
+    if(_s.change && _s.mode=="sink")_u=DoG_Smooth((_s.endAt+_s.length-_s.distance)/330);
+    if(_s.mode=="death")_u=1-DoG_Smooth((_s.age-12)/31);
     if(_u<=0)return;
     var _k=.298*_z;
     var _left=round(_x-540*_k),_up=round(_y-77*_k);
@@ -61,8 +61,8 @@ function RS_Hud(_s) {
         if(_frac<=.25){
             for(var _j=0;_j<5;_j++){
                 var _a=_l+(_edge-_l)*(_j+.35)/5;
-                RS_Line(_a,_y-5*_z,_a+3*_z,_y,_z,_s.ice,.55*_u);
-                RS_Line(_a+3*_z,_y,_a+_z,_y+5*_z,_z,_s.pink,.73*_u);
+                DoG_Line(_a,_y-5*_z,_a+3*_z,_y,_z,_s.ice,.55*_u);
+                DoG_Line(_a+3*_z,_y,_a+_z,_y+5*_z,_z,_s.pink,.73*_u);
             }
         }
     }
@@ -85,13 +85,13 @@ function RS_Hud(_s) {
     if(_u>.32){
         var _value=string(ceil(_s.hp))+" / "+string(_s.maxhp);
         GUI.DrawText(_x,_y,_value,5,c_white,_u,1.06*_z);
-        RS_Gradient(_s,RS_FormLabel(_s),_x,7.5*_z,1.03*_z,_u,false,100,0,0);
+        DoG_Gradient(_s,DoG_FormLabel(_s),_x,7.5*_z,1.03*_z,_u,false,100,0,0);
     }
 }
 
 // Same world-to-tile projection as the verified SiRan QoL map. An inset
 // keeps the full head icon inside the map frame without changing its location.
-function RS_Map(_s){
+function DoG_Map(_s){
     var _p=MY_PLAYER,_z=GUI_SCALE,_gw=display_get_gui_width(),_gh=display_get_gui_height();
     var _map=MINIMAP,_full=_map.fullscreen;
     var _region=WORLD.regions[_p.netRegion];
@@ -113,7 +113,7 @@ function RS_Map(_s){
         if(_s.mode=="gate" || !is_undefined(_cue)){
             var _px=is_undefined(_cue)?_s.gx:_cue.px,_py=is_undefined(_cue)?_s.gy:_cue.py;
             var _xx=_mx+_px*_scale,_yy=_my+_py*_scale;
-            var _k=(.22+.23*RS_CoreRadius(RS_ChargeTime(_s)))*_z;
+            var _k=(.22+.23*DoG_CoreRadius(DoG_ChargeTime(_s)))*_z;
             if(_xx>_l+5*_z && _xx<_rBound-5*_z && _yy>_top+5*_z && _yy<_bottom-5*_z){
                 draw_sprite_ext(_s.art.spark,0,_xx,_yy,_k*.45,_k*.45,0,_s.magenta,.92);
                 draw_sprite_ext(_s.art.flare,0,_xx,_yy,_k,_k,0,c_white,1);
@@ -135,8 +135,8 @@ function RS_Map(_s){
         var _end=_i==0 || _b.last;
         if(!_two && !_end)continue;
         var _opacity=_b.fade;
-        if(_s.mode=="vanish")_opacity*=1-RS_Smooth((_s.age-.39*_i)/31);
-        if(_s.mode=="death")_opacity*=1-RS_Smooth((_s.age-_b.breakAt+6)/6);
+        if(_s.mode=="vanish")_opacity*=1-DoG_Smooth((_s.age-.39*_i)/31);
+        if(_s.mode=="death")_opacity*=1-DoG_Smooth((_s.age-_b.breakAt+6)/6);
         if(_opacity<=0)continue;
         var _x=round(_mx+_b.px*_scale),_y=round(_my+_b.py*_scale);
         var _sprite=_i==0?(_two?_s.art.crest:_s.art.crest1):

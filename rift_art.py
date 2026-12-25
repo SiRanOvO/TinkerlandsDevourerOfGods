@@ -8,7 +8,7 @@ def rgba(name, pixels, x, y):
     n, h, w, _ = pixels.shape
     raw = pixels.clip(0, 255).round().astype('uint8').tobytes()
     encoded = base64.b64encode(zlib.compress(raw, 9)).decode('ascii')
-    return f'{name}:RiftSerpent_Texture({w},{h},{x},{y},{n},"{encoded}")'
+    return f'{name}:DevourerOfGods_Texture({w},{h},{x},{y},{n},"{encoded}")'
 
 
 def smear():

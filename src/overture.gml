@@ -1,6 +1,6 @@
 // Five shots, timed in unpaused 60 Hz simulation units. The live boss
 // remains behind the entry plane until the last opening frame.
-function RS_BeginOverture(_s){
+function DoG_BeginOverture(_s){
     // At 60 Hz the relic takes 1.5 s to rise, then hovers for 0.6 s.
     // Give the beam a separate 86-tick hold before the camera moves.
     var _hit=139,_lift=_hit+86,_pass=_lift+47;
@@ -26,7 +26,7 @@ function RS_BeginOverture(_s){
     _c.x=.235;_c.y=.315;
 }
 
-function RS_OpeningStep(_s){
+function DoG_OpeningStep(_s){
     var _c=_s.intro,_t=_s.age;
     // Only retire this token's transient display. Keep the inventory icon,
     // original pose, use duration and all other actions untouched.
@@ -43,7 +43,7 @@ function RS_OpeningStep(_s){
         // The downward pan is visible through the receding star layer.
         // Re-project the current player every step, including while walking.
         var _rise=sqr(clamp((_t-_c.lift)/(_c.pass-_c.lift),0,1));
-        _rise*=1-RS_Smooth((_t-_c.returnAt)/(_c.landed-_c.returnAt));
+        _rise*=1-DoG_Smooth((_t-_c.returnAt)/(_c.landed-_c.returnAt));
         var _base=_s.player.y-6-_c.fromY*_h;
         camera_set_view_pos(view_get_camera(0),CAMERA_X,round(_base-_rise*_h*.61));
     }
@@ -68,7 +68,7 @@ function RS_OpeningStep(_s){
     }
 }
 
-function RS_OpeningShake(_s){
+function DoG_OpeningShake(_s){
     var _c=_s.intro;
     if(_c.shakeAt<0)_c.shakeAt=_s.age;
     var _t=_s.clock-_c.full;
@@ -80,33 +80,33 @@ function RS_OpeningShake(_s){
     camera_set_view_pos(view_get_camera(0),CAMERA_X+round(_dx),CAMERA_Y+round(_dy));
 }
 
-function RS_RelicPoint(_s,_time){
+function DoG_RelicPoint(_s,_time){
     var _c=_s.intro;
     var _v=clamp((_time-_c.cast)/(_c.apex-_c.cast),0,1);
     var _travel=1-sqr(1-_v)*(1+1.25*_v);
     var _y=lerp(_c.groundY+_c.baseHeight-22,_c.groundY-_c.beamSpan,_travel);
     var _hover=max(0,_time-_c.apex);
-    _y-=1.6*dsin(_hover*5)*RS_Smooth(_hover/10);
+    _y-=1.6*dsin(_hover*5)*DoG_Smooth(_hover/10);
     return [_c.siteX,round(_y)];
 }
 
 // Keep the original skyward beam. The lower branch and contact patch
 // share the same fixed point on the terrain.
-function RS_Signal(_s,_x,_y,_age){
+function DoG_Signal(_s,_x,_y,_age){
     if(_age<=0)return;
     var _art=_s.art;
-    var _intensity=RS_Smooth(_age/5);
-    var _wide=RS_Smooth((_age-4)/23);
-    var _top=lerp(_y,CAMERA_Y-260,RS_Smooth(_age/7));
+    var _intensity=DoG_Smooth(_age/5);
+    var _wide=DoG_Smooth((_age-4)/23);
+    var _top=lerp(_y,CAMERA_Y-260,DoG_Smooth(_age/7));
     var _length=_y-_top;
     var _ground=_s.intro.groundY;
-    var _bottom=lerp(_y,_ground,RS_Smooth(_age/6));
-    var _land=RS_Smooth((_age-5)/5);
+    var _bottom=lerp(_y,_ground,DoG_Smooth(_age/6));
+    var _land=DoG_Smooth((_age-5)/5);
     var _aura=.71+.29*_wide;
     if(_land>0)draw_sprite_ext(_art.landingLight,0,_x,_ground,1,1,0,c_white,_land);
     draw_sprite_ext(_art.shaftAura,0,_x,(_top+_bottom)*.5,_aura,(_bottom-_top)/4,0,c_white,_intensity);
 
-    var _swell=RS_Smooth((_age-53)/31);
+    var _swell=DoG_Smooth((_age-53)/31);
     var _size=2+_wide*(6+.77*dsin(_age*5)+1.42*_swell);
     var _blend=gpu_get_blendmode_ext_sepalpha();
     gpu_set_blendmode(bm_add);
@@ -123,9 +123,9 @@ function RS_Signal(_s,_x,_y,_age){
         draw_set_alpha((.05-.039*_u)*_intensity);
         draw_triangle(_x-_w*1.65,_top,_x+_w*1.65,_top,_x,_y,false);
     }
-    RS_Line(_x,_bottom,_x,_top,_size*2.3,_s.aqua,.38*_intensity);
-    RS_Line(_x,_bottom,_x,_top,_size*1.37,_s.ice,.98*_intensity);
-    RS_Line(_x,_bottom,_x,_top,_size*.65,c_white,_intensity);
+    DoG_Line(_x,_bottom,_x,_top,_size*2.3,_s.aqua,.38*_intensity);
+    DoG_Line(_x,_bottom,_x,_top,_size*1.37,_s.ice,.98*_intensity);
+    DoG_Line(_x,_bottom,_x,_top,_size*.65,c_white,_intensity);
     for(var _j=0;_j<34;_j++){
         var _u=frac(_j*.618+_age*(.016+(_j mod 5)*.0032));
         var _px=_x+dsin(_j*137+_age*6)*(6+31*_u)*(1+.80*_wide);
@@ -158,23 +158,23 @@ function RS_Signal(_s,_x,_y,_age){
     gpu_set_blendmode_ext_sepalpha(_blend[0],_blend[1],_blend[2],_blend[3]);
 }
 
-function RS_Cast(_s){
+function DoG_Cast(_s){
     var _c=_s.intro,_t=_s.age,_art=_s.art;
     if(_t<_c.cast)return;
-    var _p=RS_RelicPoint(_s,_t),_x=_p[0],_y=_p[1];
+    var _p=DoG_RelicPoint(_s,_t),_x=_p[0],_y=_p[1];
     var _rise=clamp((_t-_c.cast)/(_c.hit-_c.cast),0,1);
-    var _gather=RS_Smooth((_t-_c.apex)/(_c.hit-_c.apex));
-    var _power=RS_Smooth((_t-_c.cast)/(_c.apex-_c.cast));
-    var _ignite=RS_Smooth((_t-_c.hit)/8);
-    RS_Bloom(_art,_x,_y,.32+1.17*_power,_s.violet,.34);
+    var _gather=DoG_Smooth((_t-_c.apex)/(_c.hit-_c.apex));
+    var _power=DoG_Smooth((_t-_c.cast)/(_c.apex-_c.cast));
+    var _ignite=DoG_Smooth((_t-_c.hit)/8);
+    DoG_Bloom(_art,_x,_y,.32+1.17*_power,_s.violet,.34);
     if(_t>_c.cast && _t<_c.apex){
         for(var _side=-1;_side<=1;_side+=2){
             var _px=_x,_py=_y;
             for(var _j=1;_j<=10;_j++){
                 var _at=max(_c.cast,_t-_j*1.17);
-                var _b=RS_RelicPoint(_s,_at);
+                var _b=DoG_RelicPoint(_s,_at);
                 var _dx=_side*dsin(18*_at)*5;
-                RS_Line(_px,_py,_b[0]+_dx,_b[1],1.45,_side<0?_s.aqua:_s.magenta,(1-_j/11)*(1-_power));
+                DoG_Line(_px,_py,_b[0]+_dx,_b[1],1.45,_side<0?_s.aqua:_s.magenta,(1-_j/11)*(1-_power));
                 _px=_b[0]+_dx;_py=_b[1];
             }
         }
@@ -195,7 +195,7 @@ function RS_Cast(_s){
         draw_sprite_ext(_art.swipe,0,_x,_y,.63*_power,.63*_power,-_t*5.5,_s.lilac,.22*_power);
         gpu_set_blendmode_ext_sepalpha(_blend[0],_blend[1],_blend[2],_blend[3]);
     }
-    RS_Signal(_s,_x,_y,_t-_c.hit);
+    DoG_Signal(_s,_x,_y,_t-_c.hit);
     var _frame=floor(71*_rise);
     if(_rise>=1){
         var _since=_t-_c.hit;
@@ -209,7 +209,7 @@ function RS_Cast(_s){
     }
 }
 
-function RS_Intro(_s){
-    if(_s.age<_s.intro.pass)RS_Cast(_s);
-    if(_s.age>=_s.intro.fissure)RS_BreakThrough(_s);
+function DoG_Intro(_s){
+    if(_s.age<_s.intro.pass)DoG_Cast(_s);
+    if(_s.age>=_s.intro.fissure)DoG_BreakThrough(_s);
 }

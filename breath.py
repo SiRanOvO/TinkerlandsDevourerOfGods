@@ -60,4 +60,4 @@ def first_flame(outer, inner):
                 index = min(8,max(0,int((intensity+.15)*6.6)))
                 rgba.extend(PALETTE[index])
     data = b64encode(compress(rgba,9)).decode('ascii')
-    return f'firstFlame:RiftSerpent_Texture({WIDTH},{HEIGHT},{X},{Y},{FRAMES},"{data}")'
+    return f'firstFlame:DevourerOfGods_Texture({WIDTH},{HEIGHT},{X},{Y},{FRAMES},"{data}")'

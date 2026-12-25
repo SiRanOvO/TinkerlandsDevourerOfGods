@@ -1,22 +1,22 @@
 // Store only the mod's own JSON in fields already saved by the native game.
-function RiftSerpent_SessionReady() {
+function DevourerOfGods_SessionReady() {
     var _p = MY_PLAYER;
     if (!instance_exists(_p) || _p.isDead || !MINIMAP.initialized || _p.netRegion != WORLD.currentRegion) return false;
     var _online = method(undefined, asset_get_index("net_is_connected"));
     return !_online();
 }
 
-function RiftSerpent_RecordSlot(_scope, _key) {
-    if (!RiftSerpent_SessionReady()) return undefined;
+function DevourerOfGods_RecordSlot(_scope, _key) {
+    if (!DevourerOfGods_SessionReady()) return undefined;
     var _store = variable_global_get("__WORLD_FLAGS"), _path = _scope;
     if (_scope == "player") _store = variable_global_get("__PLAYER_INFO");
     else if (_scope == "island") _path += "/" + string(WORLD.islandID) + "/" + WORLD.name;
     else if (_scope != "world") return undefined;
-    var _field = "RiftSerpent@sl1_" + sha1_string_utf8(json_stringify([_path, _key]));
+    var _field = "DevourerOfGods@sl1_" + sha1_string_utf8(json_stringify([_path, _key]));
     return {store:_store, field:_field, pair:variable_struct_get(_store, _field)};
 }
 
-function RiftSerpent_DecodeRecord(_copy) {
+function DevourerOfGods_DecodeRecord(_copy) {
     if (!is_struct(_copy)) return undefined;
     var _json = variable_struct_get(_copy, "body");
     if (!is_string(_json) || variable_struct_get(_copy, "hash") != sha1_string_utf8(_json)) return undefined;
@@ -28,50 +28,50 @@ function RiftSerpent_DecodeRecord(_copy) {
     return undefined;
 }
 
-function RiftSerpent_ReadRecord(_scope, _key, _backup = false) {
-    var _slot = RiftSerpent_RecordSlot(_scope, _key);
+function DevourerOfGods_ReadRecord(_scope, _key, _backup = false) {
+    var _slot = DevourerOfGods_RecordSlot(_scope, _key);
     if (is_undefined(_slot)) return {status:"unavailable"};
     var _pair = _slot.pair;
     if (is_undefined(_pair)) return {status:"missing"};
     if (!is_struct(_pair)) return {status:"corrupt"};
-    var _row = _backup ? undefined : RiftSerpent_DecodeRecord(variable_struct_get(_pair, "current"));
+    var _row = _backup ? undefined : DevourerOfGods_DecodeRecord(variable_struct_get(_pair, "current"));
     if (!is_undefined(_row)) { _row.status = "ok"; return _row; }
     var _previous = variable_struct_get(_pair, "previous");
     if (_backup && is_undefined(_previous)) return {status:"missing"};
-    _row = RiftSerpent_DecodeRecord(_previous);
+    _row = DevourerOfGods_DecodeRecord(_previous);
     if (is_undefined(_row)) return {status:"corrupt"};
     _row.status = "backup";
     return _row;
 }
 
-function RiftSerpent_CommitRecord(_slot, _version, _data) {
+function DevourerOfGods_CommitRecord(_slot, _version, _data) {
     var _json = json_stringify({version:_version, data:_data});
     var _next = {current:{body:_json, hash:sha1_string_utf8(_json)}};
     if (!is_undefined(_slot.pair)) {
         var _old = variable_struct_get(_slot.pair, "current");
-        _next.previous = is_undefined(RiftSerpent_DecodeRecord(_old)) ? _slot.pair.previous : _old;
+        _next.previous = is_undefined(DevourerOfGods_DecodeRecord(_old)) ? _slot.pair.previous : _old;
     }
     variable_struct_set(_slot.store, _slot.field, _next);
     return "ok";
 }
 
-function RiftSerpent_WriteRecord(_scope, _key, _version, _data) {
+function DevourerOfGods_WriteRecord(_scope, _key, _version, _data) {
     if (!is_struct(_data) || !is_real(_version) || _version < 1 || floor(_version) != _version) return "invalid";
-    var _read = RiftSerpent_ReadRecord(_scope, _key);
+    var _read = DevourerOfGods_ReadRecord(_scope, _key);
     if (_read.status != "ok" && _read.status != "missing") return _read.status;
     if (_read.status == "ok" && _read.version != _version) return "version_mismatch";
-    return RiftSerpent_CommitRecord(RiftSerpent_RecordSlot(_scope, _key), _version, _data);
+    return DevourerOfGods_CommitRecord(DevourerOfGods_RecordSlot(_scope, _key), _version, _data);
 }
 
-function RiftSerpent_RestoreRecord(_scope, _key) {
-    var _previous = RiftSerpent_ReadRecord(_scope, _key, true);
+function DevourerOfGods_RestoreRecord(_scope, _key) {
+    var _previous = DevourerOfGods_ReadRecord(_scope, _key, true);
     if (_previous.status != "backup") return _previous.status;
-    return RiftSerpent_CommitRecord(RiftSerpent_RecordSlot(_scope, _key), _previous.version, _previous.data);
+    return DevourerOfGods_CommitRecord(DevourerOfGods_RecordSlot(_scope, _key), _previous.version, _previous.data);
 }
 
 // The callback transforms one version at a time. Commit only after the entire chain succeeds.
-function RiftSerpent_MigrateRecord(_scope, _key, _target, _convert) {
-    var _row = RiftSerpent_ReadRecord(_scope, _key);
+function DevourerOfGods_MigrateRecord(_scope, _key, _target, _convert) {
+    var _row = DevourerOfGods_ReadRecord(_scope, _key);
     if (_row.status != "ok") return _row.status;
     if (!is_real(_target) || _target != floor(_target) || _target < _row.version) return "version_mismatch";
     if (_row.version == _target) return "ok";
@@ -80,5 +80,5 @@ function RiftSerpent_MigrateRecord(_scope, _key, _target, _convert) {
         _next = _convert(_v, _next);
         if (!is_struct(_next)) return "migration_failed";
     }
-    return RiftSerpent_CommitRecord(RiftSerpent_RecordSlot(_scope, _key), _target, _next);
+    return DevourerOfGods_CommitRecord(DevourerOfGods_RecordSlot(_scope, _key), _target, _next);
 }

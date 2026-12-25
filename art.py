@@ -18,10 +18,10 @@ from rift_art import smear, stargate, matter, ruptured_sky, charge_star, pressur
 _file = Path(__file__).resolve().parent/'assets'/'local.json'
 if _file.is_file():
     for _key, _value in json.loads(_file.read_text(encoding='utf-8')).items():
-        if _key not in ('RIFT_ASSET_DIR', 'RIFT_MUSIC', 'RIFT_FFMPEG', 'RIFT_FNA'):
+        if _key not in ('DOG_ASSET_DIR', 'DOG_MUSIC', 'DOG_FFMPEG', 'DOG_FNA'):
             raise ValueError(f'Unexpected local build input: {_key}')
         os.environ.setdefault(_key, _value)
-REFERENCE = Path(os.environ.get('RIFT_ASSET_DIR', Path(__file__).resolve().parents[1]/'Devourer'))
+REFERENCE = Path(os.environ.get('DOG_ASSET_DIR', Path(__file__).resolve().parents[1]/'Devourer'))
 SOURCE = REFERENCE/'CalamityMod.tmod'
 INFERNUM = REFERENCE/'InfernumMode.tmod'
 PARTS = {
@@ -231,14 +231,14 @@ def infernum_sprites(noise):
             h//=frames
             origin=17 if frames==6 else h//2
             encoded=base64.b64encode(zlib.compress(data[12:],9)).decode('ascii')
-            yield f'{key}:RiftSerpent_Texture({w},{h},{w//2},{origin},{frames},"{encoded}")'
+            yield f'{key}:DevourerOfGods_Texture({w},{h},{w//2},{origin},{frames},"{encoded}")'
             armor=('antiHead','antiJaw','antiPlate','antiTail')
             if key in ('antiJaw','antiHead','antiPlate'):
                 yield rimlight(key,data[12:],w,h)
             if key in armor:
                 strip=dissolve_frames(data[12:],noise,w,h,armor.index(key)+1)
                 packed=base64.b64encode(zlib.compress(strip,6)).decode('ascii')
-                yield f'{key}Ash:RiftSerpent_Texture({w},{h},{w//2},{origin},40,"{packed}")'
+                yield f'{key}Ash:DevourerOfGods_Texture({w},{h},{w//2},{origin},40,"{packed}")'
 
 
 def textures():
@@ -253,7 +253,7 @@ def textures():
     result.extend((smear(),stargate(),matter(),ruptured_sky(),charge_star(),pressure_wave()))
     # Keep the native item-use timer and hand pose while the prop is in flight.
     vacant=base64.b64encode(zlib.compress(bytes(4))).decode('ascii')
-    result.append(f'vacant:RiftSerpent_Texture(1,1,0,0,1,"{vacant}")')
+    result.append(f'vacant:DevourerOfGods_Texture(1,1,0,0,1,"{vacant}")')
     with INFERNUM.open('rb') as f:
         table=directory(f,'InfernumMode','2.0.1.35')
         chinese=entry(f,table,'Assets/Fonts/BossIntroScreensFont.xnb')
@@ -264,13 +264,13 @@ def textures():
             if ver!=1 or len(cloud)!=12+w*h*4:
                 raise ValueError('Invalid NebulaGas sheet')
             packed=base64.b64encode(zlib.compress(cloud[12:],9)).decode('ascii')
-            result.append(f'gas{i}:RiftSerpent_Texture({w},{h},{w//2},{h//2},1,"{packed}")')
+            result.append(f'gas{i}:DevourerOfGods_Texture({w},{h},{w//2},{h//2},1,"{packed}")')
     token=inventory_icon()
     payload=base64.b64encode(zlib.compress(token.tobytes(),9)).decode("ascii")
-    result.append(f'token:RiftSerpent_Texture({token.width},{token.height},{token.width//2},{token.height//2},1,"{payload}")')
+    result.append(f'token:DevourerOfGods_Texture({token.width},{token.height},{token.width//2},{token.height//2},1,"{payload}")')
     poses=list(flight_frames())
     detail=base64.b64encode(zlib.compress(b''.join(f.tobytes() for f in poses),9)).decode('ascii')
-    result.append(f'relic:RiftSerpent_Texture(60,60,30,30,{len(poses)},"{detail}")')
+    result.append(f'relic:DevourerOfGods_Texture(60,60,30,30,{len(poses)},"{detail}")')
     with SOURCE.open('rb') as f:
         files = directory(f)
         result.extend(title_textures(chinese,entry(f,files,'Fonts/HPBarFont.xnb')))
@@ -292,17 +292,17 @@ def textures():
                 pixels=pixels[(h//2-8)*w*4:(h//2+8)*w*4]
                 h=16
                 if key=='rayLight':
-                    result.append(f'dashGuide:RiftSerpent_Texture(48,64,24,32,1,"{warning_dash(pixels,w)}")')
+                    result.append(f'dashGuide:DevourerOfGods_Texture(48,64,24,32,1,"{warning_dash(pixels,w)}")')
                     pixels=laser_halo(pixels,w)
                 else:
                     profile = base64.b64encode(zlib.compress(pulse_core(pixels, w), 9)).decode('ascii')
-                    result.append(f'pulseCore:RiftSerpent_Texture({w},{h},{ox},{oy},1,"{profile}")')
+                    result.append(f'pulseCore:DevourerOfGods_Texture({w},{h},{ox},{oy},1,"{profile}")')
             if key=='spiral':
                 w,pixels=portal_material(pixels)
                 h=w
                 ox=oy=w//2
             data = base64.b64encode(zlib.compress(pixels,9)).decode('ascii')
-            result.append(f'{key}:RiftSerpent_Texture({w},{h},{ox},{oy},1,"{data}")')
+            result.append(f'{key}:DevourerOfGods_Texture({w},{h},{ox},{oy},1,"{data}")')
             if key=='plate2':
                 result.append(ridge_sprite(pixels,w,h,ox,oy))
     script="""$ErrorActionPreference='Stop'
@@ -315,5 +315,5 @@ Add-Type -Path hud_frame.cs -ReferencedAssemblies System.Drawing,System.Core
         raw=base64.b64decode(data,validate=True)
         if len(raw)!=w*h*4: raise ValueError(name)
         packed=base64.b64encode(zlib.compress(raw,9)).decode('ascii')
-        result.append(f'{name}:RiftSerpent_Texture({w},{h},0,0,1,"{packed}")')
+        result.append(f'{name}:DevourerOfGods_Texture({w},{h},0,0,1,"{packed}")')
     return '{'+',\n'.join(result)+'}'

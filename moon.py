@@ -16,7 +16,7 @@ def ridge_sprite(pixels,w,h,ox,oy):
         x=shape[rows].argmax(axis=1)
         edge[side,rows,w-1-x if side else x]=255
     payload=base64.b64encode(zlib.compress(edge.tobytes(),9)).decode('ascii')
-    return f'ridge:RiftSerpent_Texture({w},{h},{ox},{oy},2,"{payload}")'
+    return f'ridge:DevourerOfGods_Texture({w},{h},{ox},{oy},2,"{payload}")'
 
 def lunar_sprite(data):
     version,w,h=struct.unpack_from('<III',data)
@@ -49,4 +49,4 @@ def lunar_sprite(data):
     raw[:,:,3]=255*(r<=1)
     raw[r>1]=0
     payload=base64.b64encode(zlib.compress(raw.tobytes(),9)).decode('ascii')
-    return f'lunar:RiftSerpent_Texture(204,204,102,102,1,"{payload}")'
+    return f'lunar:DevourerOfGods_Texture(204,204,102,102,1,"{payload}")'

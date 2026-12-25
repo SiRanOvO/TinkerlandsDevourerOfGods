@@ -1,18 +1,18 @@
 # 神明吞噬者 · Tinkerlands
 
-**简体中文** · [English](README.en.md) · [下载最新版](https://github.com/SiRanOvO/TinkerlandsRiftSerpent/releases/latest) · [素材与署名](CREDITS.md)
+**简体中文** · [English](README.en.md) · [下载最新版](https://github.com/SiRanOvO/TinkerlandsDevourerOfGods/releases/latest) · [素材与署名](CREDITS.md)
 
 一场面向后期角色的单人 Boss 战。神明吞噬者从星门中冲出，追咬时仍会发射星弹。击破第一层甲壳后，它会以第二形态返回，在濒死时把你拖进异界。
 
 <p align="center">
-  <img src="https://github.com/SiRanOvO/TinkerlandsRiftSerpent/releases/download/v1.0.0/second-form.gif" width="640" alt="神明吞噬者以第二形态冲出星门，双环星弹向外扩散">
+  <img src="https://github.com/SiRanOvO/TinkerlandsDevourerOfGods/releases/download/v1.0.0/second-form.gif" width="640" alt="神明吞噬者以第二形态冲出星门，双环星弹向外扩散">
 </p>
 
 ## 安装与召唤
 
 适用于 Windows 上的 Tinkerlands Steam 正式版，**仅支持单人模式**。无需其他模组，安装 JEI 后也可以搜索配方。
 
-1. 退出游戏，从 [Releases](https://github.com/SiRanOvO/TinkerlandsRiftSerpent/releases/latest) 下载 `RiftSerpent_1.0.0.zip`，原样放进游戏安装目录的 `mods` 文件夹。不要解压或重新压缩，模组需要从原始 ZIP 中读取音频。
+1. 退出游戏，从 [Releases](https://github.com/SiRanOvO/TinkerlandsDevourerOfGods/releases/latest) 下载 `DevourerOfGods_1.0.0.zip`，原样放进游戏安装目录的 `mods` 文件夹。不要解压或重新压缩，模组需要从原始 ZIP 中读取音频。
 2. 在**普通工作台**用 **5 个太阳岩锭和 5 个月亮岩锭**制作 1 枚「宇宙之虫」。
 3. 找一片开阔地，把宇宙之虫放进快捷栏，选中并使用。光柱升起后切回武器，留意画面左上方的裂缝。
 
@@ -33,4 +33,4 @@
 
 游戏语言选简体或繁体中文时，模组显示简体中文。其他语言显示英文。当前版本以挑战为主，尚无专属掉落和图鉴条目。
 
-[构建说明](BUILDING.md) · [反馈问题](https://github.com/SiRanOvO/TinkerlandsRiftSerpent/issues)
+[构建说明](BUILDING.md) · [反馈问题](https://github.com/SiRanOvO/TinkerlandsDevourerOfGods/issues)

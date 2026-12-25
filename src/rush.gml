@@ -1,10 +1,10 @@
 // Two spatially distinct sources. The breach stays at the lock point;
 // the shock front travels with the head. Cosmetic events never deal damage.
-function RS_Breach(_s) {
+function DoG_Breach(_s) {
     var _pre=_s.mode=="gate",_art=_s.art;
     var _u=_pre?clamp(_s.age/_s.lock,0,1):1;
     var _wind=_u*_u*(3-2*_u);
-    if(_pre)_wind*=1-.62*RS_Mouth(_s,_s.age);
+    if(_pre)_wind*=1-.62*DoG_Mouth(_s,_s.age);
     var _t=_pre?0:clamp(_s.entry?(_s.clock-_s.intro.full+2)/17:_s.distance/_s.dashLength,0,1);
     var _life=1-_t;
     var _x=_s.gx,_y=_s.gy,_dir=_s.dir;
@@ -44,7 +44,7 @@ function RS_Breach(_s) {
         draw_sprite_ext(_art.ring,0,_x,_y,_size*2.16,_size*2.16,0,_hot,(_s.entry?.50:.81)*_life);
         if(_s.entry || _s.rebirth){
             var _shock=.25+3.9*sqrt(_t);
-            var _rim=_life*RS_Smooth(_t*6);
+            var _rim=_life*DoG_Smooth(_t*6);
             draw_sprite_ext(_art.hoop,0,_x,_y,_shock*.70,_shock,_dir-90,_cold,.72*_rim);
             draw_sprite_ext(_art.ring,0,_x,_y,_shock*1.7,_shock*1.19,_dir,_s.ice,(_s.entry?.21:.36)*_rim);
         }
@@ -94,13 +94,13 @@ function RS_Breach(_s) {
             var _dx=lengthdir_x(_k,_v+_u*211),_dy=lengthdir_y(_k,_v+_u*211);
             draw_set_color(_s.abyss);draw_set_alpha(.87*(1-_u));
             draw_triangle(_px+_dx,_py+_dy,_px-_dx+_dy*.68,_py-_dy-_dx*.68,_px-_dx-_dy*.32,_py-_dy+_dx*.32,false);
-            RS_Line(_px+_dx,_py+_dy,_px-_dx+_dy*.68,_py-_dy-_dx*.68,
+            DoG_Line(_px+_dx,_py+_dy,_px-_dx+_dy*.68,_py-_dy-_dx*.68,
                 1.35,_j mod 2?_hot:_s.ice,1-_u);
         }
     }
 }
 
-function RS_DashJaw(_s,_x,_y,_dir,_sign,_size,_a){
+function DoG_DashJaw(_s,_x,_y,_dir,_sign,_size,_a){
     var _old=gpu_get_blendmode_ext_sepalpha();
     gpu_set_blendmode_ext_sepalpha(bm_src_alpha,bm_one,bm_zero,bm_one);
     var _intensity=_a*_s.burst;
@@ -112,7 +112,7 @@ function RS_DashJaw(_s,_x,_y,_dir,_sign,_size,_a){
 
 // Render just the entering head in portal-local coordinates. The near
 // edge can occlude a mandible without cutting across another turn.
-function RS_EnteringHead(_s,_x,_y,_r,_size,_alpha){
+function DoG_EnteringHead(_s,_x,_y,_r,_size,_alpha){
     if(!surface_exists(_s.lipSurface))_s.lipSurface=surface_create(192,192);
     var _old=gpu_get_blendmode_ext_sepalpha();
     var _d=_s.intakeDir,_nx=dcos(_d),_ny=-dsin(_d);
@@ -120,7 +120,7 @@ function RS_EnteringHead(_s,_x,_y,_r,_size,_alpha){
     surface_set_target(_s.lipSurface);
     draw_clear_alpha(c_black,0);
     gpu_set_blendmode_ext_sepalpha(bm_src_alpha,bm_inv_src_alpha,bm_one,bm_inv_src_alpha);
-    RS_Head(_s,96,96,_r,_size,_alpha);
+    DoG_Head(_s,96,96,_r,_size,_alpha);
     gpu_set_blendmode_ext_sepalpha(bm_zero,bm_inv_src_alpha,bm_zero,bm_inv_src_alpha);
     // Feather only the last few pixels of the disappearing armour.
     for(var _i=0;_i<4;_i++){
@@ -134,29 +134,29 @@ function RS_EnteringHead(_s,_x,_y,_r,_size,_alpha){
     gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);
     draw_surface_ext(_s.lipSurface,_x-96,_y-96,1,1,0,c_white,1);
     gpu_set_blendmode_ext_sepalpha(_old[0],_old[1],_old[2],_old[3]);
-    var _v=RS_Smooth((72-_to)/36)*RS_Smooth((_to+38)/30);
+    var _v=DoG_Smooth((72-_to)/36)*DoG_Smooth((_to+38)/30);
     draw_sprite_ext(_s.art.spark,0,_s.sx,_s.sy,.55,2,_d,_s.ice,.88*_v);
     draw_set_alpha(1);
 }
 
-function RS_ReceiveGate(_s){
+function DoG_ReceiveGate(_s){
     var _left=_s.endAt-_s.distance;
     if(_left>=213)return;
-    var _light=RS_Smooth((213-_left)/86);
-    var _opening=RS_Smooth((163-_left)/94);
-    var _closing=RS_Smooth((34+_left+_s.fromLag)/58);
+    var _light=DoG_Smooth((213-_left)/86);
+    var _opening=DoG_Smooth((163-_left)/94);
+    var _closing=DoG_Smooth((34+_left+_s.fromLag)/58);
     var _p=_light*_closing;
     var _x=_s.sx,_y=_s.sy;
     if(!is_undefined(_s.realm)){
-        RS_Throat(_s,_x,_y,_p*_opening,false);
+        DoG_Throat(_s,_x,_y,_p*_opening,false);
         return;
     }
-    RS_Bloom(_s.art,_x,_y,.7,_s.violet,.85*_p);
+    DoG_Bloom(_s.art,_x,_y,.7,_s.violet,.85*_p);
     draw_sprite_ext(_s.art.flare,0,_x,_y,1.22,1.98,_s.intakeDir,_s.ice,_p);
-    if(_opening>0)RS_Rend(_s,_x,_y,_opening,_opening*_closing,.94,-21,_p);
+    if(_opening>0)DoG_Rend(_s,_x,_y,_opening,_opening*_closing,.94,-21,_p);
 }
 
-function RS_ExitWake(_s){
+function DoG_ExitWake(_s){
     var _t=_s.wakeAge/8;
     var _k=.63+.39*_t;
     var _old=gpu_get_blendmode_ext_sepalpha();

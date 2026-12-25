@@ -8,7 +8,7 @@ import subprocess
 from zipfile import ZipInfo
 from art import SOURCE, INFERNUM, REFERENCE, directory, entry
 
-MUSIC = Path(os.environ.get('RIFT_MUSIC', REFERENCE/'CalamityModMusic.tmod'))
+MUSIC = Path(os.environ.get('DOG_MUSIC', REFERENCE/'CalamityModMusic.tmod'))
 CUES = {
     'summon':'Custom/DevourerSpawn','crack':'Custom/DevourerRiftBuilding',
     'lift':'Custom/AstralBeaconOrbPulse','signal':'Custom/AstralBeaconUse',
@@ -30,9 +30,9 @@ SONGS={'phase1':'Phase1','phase2':'Phase2','eulogy':'Eulogy'}
 
 
 def decoder():
-    if path:=os.environ.get('RIFT_FFMPEG') or shutil.which('ffmpeg'):
+    if path:=os.environ.get('DOG_FFMPEG') or shutil.which('ffmpeg'):
         return path
-    raise FileNotFoundError('Set RIFT_FFMPEG to the local FFmpeg executable')
+    raise FileNotFoundError('Set DOG_FFMPEG to the local FFmpeg executable')
 
 
 def recordings():
@@ -75,7 +75,7 @@ def bank():
                 input=raw,stdout=subprocess.PIPE,check=True).stdout
             index['pulse']=[len(pcm),len(trimmed),48000,1]
             pcm.extend(trimmed)
-    member=ZipInfo('rift-'+sha256(pcm).hexdigest()[:16]+'.pcm')
+    member=ZipInfo('devourer-'+sha256(pcm).hexdigest()[:16]+'.pcm')
     for row in index.values():
         row[0]+=30+len(member.filename)
     return member,pcm,json.dumps(json.dumps(index,separators=(',',':')))
