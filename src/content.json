@@ -1,0 +1,20 @@
+{
+  "items": {
+    "worm": {
+      "id": 64762,
+      "name": ["Cosmic Worm", "宇宙之虫"],
+      "icon": "sprItemAccesoryArcaneCrystal",
+      "stack": 1
+    }
+  },
+  "recipes": {
+    "make_worm": {
+      "output": "@worm",
+      "station": "working_table",
+      "needs": {
+        "solarite_ingot": 5,
+        "lunarite_ingot": 5
+      }
+    }
+  }
+}

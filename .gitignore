@@ -1,0 +1,25 @@
+*.zip
+__pycache__/
+verification/
+assets/
+build/
+*.tmod
+*.mp4
+*.m4a
+*.png
+*.log
+*.tsav
+*.player
+*.tmp
+
+# Workstation and historical capture tools
+/AGENTS.md
+/preview.py
+/启动隔离试玩.cmd
+/tests/*
+!/tests/release_*.gml
+
+# Unused SiRanLib starter templates outside this mod's build
+/src/events.gml
+/src/items.gml
+/src/panel.gml
