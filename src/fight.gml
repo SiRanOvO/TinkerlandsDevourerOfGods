@@ -278,9 +278,11 @@ function DoG_Update(_s,_p,_dt){
         DoG_Circle(_s,_p,_dt);
         if(!_live && _s.distance>=_s.formationEnd)DoG_Wave(_s,_p,0);
         else if(_live && _s.age>=_s.volleyEnd)DoG_AfterGrid(_s,_p);
+    }else if(_s.stage=="counter" || _s.stage=="finish"){
+        DoG_ReturnStep(_s,_p,_dt);
     }else if(_s.mode!="surge"){
         DoG_Move(_s,_p,_dt);
-        DoG_Snap(_s,_p);
+        DoG_Snap(_s);
         DoG_Contact(_s,_p);
     }
     DoG_Hosts(_s,_dt);

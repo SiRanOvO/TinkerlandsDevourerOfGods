@@ -15,7 +15,7 @@ from dialogue import lines, farewell, intermission
 from flyby import flight_path, FOCAL, MOON_Z
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '1.0.0'
+VERSION = '1.1.0'
 SCRIPT_ID = 64760
 CONFIG = json.loads((ROOT / 'siranlib.json').read_text(encoding='utf-8'))
 PREFIX = CONFIG['prefix']
@@ -27,7 +27,7 @@ def build(destination):
     check_version(VERSION)
     names = ['widgets.gml', 'records.gml', 'path.gml', 'balance.gml', 'fight.gml', 'flow.gml',
              'attacks.gml', 'volley.gml', 'patterns.gml', 'dive.gml', 'fracture.gml', 'lightpaths.gml',
-             'realm.gml', 'beyond.gml', 'star_gate.gml',
+             'realm.gml', 'beyond.gml', 'star_gate.gml', 'counter.gml',
              'rift.gml', 'overture.gml', 'sky_pass.gml', 'reveal.gml',
              'rush.gml', 'pursuit.gml', 'finale.gml', 'render.gml',
              'hud.gml', 'audio.gml', 'dialogue.gml', 'main.gml']

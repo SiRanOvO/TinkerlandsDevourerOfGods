@@ -12,7 +12,7 @@ from title_art import title_textures
 from moon import lunar_sprite, ridge_sprite
 from pillar import column_textures
 from breath import first_flame
-from rift_art import smear, stargate, matter, ruptured_sky, charge_star, pressure_wave, rimlight
+from rift_art import reality_slice, smear, stargate, matter, ruptured_sky, charge_star, pressure_wave, rimlight
 
 # Workstation-specific source and tool paths stay outside the repository.
 _file = Path(__file__).resolve().parent/'assets'/'local.json'
@@ -250,7 +250,7 @@ def textures():
             names[key+tag] = path+suffix,ox,oy
     result = []
     result.extend(column_textures())
-    result.extend((smear(),stargate(),matter(),ruptured_sky(),charge_star(),pressure_wave()))
+    result.extend((reality_slice(),smear(),stargate(),matter(),ruptured_sky(),charge_star(),pressure_wave()))
     # Keep the native item-use timer and hand pose while the prop is in flight.
     vacant=base64.b64encode(zlib.compress(bytes(4))).decode('ascii')
     result.append(f'vacant:DevourerOfGods_Texture(1,1,0,0,1,"{vacant}")')

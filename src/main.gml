@@ -1,7 +1,7 @@
 OnModLoad(function(){
     global.DevourerOfGods={
         active:false,travelling:false,mode:"idle",bodyScale:.9,banner:0,victoryTime:198,locale:-1,audio:DoG_AudioInit(),
-        hiddenProp:undefined,lipSurface:-1,realm:undefined,
+        hiddenProp:undefined,lipSurface:-1,realm:undefined,tear:undefined,recoil:undefined,
         art:undefined,skyTrack:json_parse(@SKYPATH@),player:noone,chain:[],emitter:noone,reach:540,
         mask:asset_get_index("sprItemChestWoodBig"),
         spawn:method(undefined,asset_get_index("create_mob")),hitScript:asset_get_index("entity_hit"),
@@ -59,6 +59,7 @@ function DoG_Suspended(_s,_p){
 
 OnModUpdate(function(){
     var _s=global.DevourerOfGods,_c=variable_global_get("__DevourerOfGods_Content");
+    DoG_RestoreView(_s);
     DoG_RealmRelease(_s);
     if (_c.status=="ok" && _c.locale>=0 && !is_undefined(_s.art) && _s.locale!=_c.locale) DoG_Language(_s,_c);
     if (!_s.active && _s.banner==0 && _s.audio.ending<=0 && _s.line<0)return;
@@ -90,6 +91,7 @@ OnModUpdate(function(){
     if (_dt<=0)return;
     _s.banner=max(0,_s.banner-min(3,_dt));
     if(_s.active)DoG_Update(_s,_p,min(3,_dt));
+    if(!is_undefined(_s.tear))DoG_TearStep(_s);
     _s.hue+=min(3,_dt);
     DoG_WordsTick(_s,min(3,_dt));
     DoG_Audio(_s,min(3,_dt));
@@ -141,6 +143,9 @@ OnModDrawEnd(function() {
     gpu_set_ztestenable(_test);
     draw_set_alpha(_alpha);draw_set_color(_col);
 });
+
+// Undo the view displacement before drawing any interface elements.
+OnModDrawGUI(function(){DoG_RestoreView(global.DevourerOfGods);});
 
 OnModDrawGUIEnd(function(){
     var _s=global.DevourerOfGods;

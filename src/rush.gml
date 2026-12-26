@@ -5,7 +5,8 @@ function DoG_Breach(_s) {
     var _u=_pre?clamp(_s.age/_s.lock,0,1):1;
     var _wind=_u*_u*(3-2*_u);
     if(_pre)_wind*=1-.62*DoG_Mouth(_s,_s.age);
-    var _t=_pre?0:clamp(_s.entry?(_s.clock-_s.intro.full+2)/17:_s.distance/_s.dashLength,0,1);
+    if(_pre && _s.gateKind=="counter")_wind*=.62;
+    var _t=_pre?0:clamp(_s.entry?(_s.clock-_s.intro.full+2)/17:(_s.clock-_s.launchAt)/13,0,1);
     var _life=1-_t;
     var _x=_s.gx,_y=_s.gy,_dir=_s.dir;
     var _hot=_s.star>.5?_s.ice:(_s.phase==2?_s.pink:_s.cyan);
@@ -41,7 +42,7 @@ function DoG_Breach(_s) {
         var _size=.24+1.72*_progress;
         draw_sprite_ext(_art.flash,0,_x,_y,2.55*_size,1.25*_size,_dir,_hot,_life*_life*.33);
         draw_sprite_ext(_art.flash,0,_x,_y,1.1*_size,1.6*_size,_dir+90,c_white,.31*_life*_life*_life);
-        draw_sprite_ext(_art.ring,0,_x,_y,_size*2.16,_size*2.16,0,_hot,(_s.entry?.50:.81)*_life);
+        draw_sprite_ext(_art.ring,0,_x,_y,_size*2.16,_size*2.16,0,_hot,(_s.entry?.50:.46)*_life);
         if(_s.entry || _s.rebirth){
             var _shock=.25+3.9*sqrt(_t);
             var _rim=_life*DoG_Smooth(_t*6);
@@ -50,14 +51,24 @@ function DoG_Breach(_s) {
         }
         draw_sprite_ext(_art.swipe,0,_x,_y,_size*1.22,_size*1.22,_t*190,_cold,.46*_life);
         // The initial rift throws its own fragments from each moving lip.
-        var _count=_s.entry?0:34;
+        var _count=_s.entry?0:22;
         for(var _i=0;_i<_count;_i++){
             var _v=_i*137.5+_dir+_t*17;
             var _r=25+(83+(_i*57 mod 124))*_progress;
             var _xx=_x+lengthdir_x(_r,_v),_yy=_y+lengthdir_y(_r,_v);
             var _tint=_i mod 2==0?_s.ice:_cold;
-            draw_sprite_ext(_art.streak,0,_xx,_yy,.19+(_i mod 5)*.08,_life*.88,_v-90,_tint,.92*_life);
+            draw_sprite_ext(_art.plume,0,_xx,_yy,.37+.51*_life,.081+(_i mod 3)*.04,_v,_tint,.83*_life);
             if(_i mod 4==1)draw_sprite_ext(_art.flare,0,_xx,_yy,.82*_life,.82*_life,_t*230+_v,c_white,_life);
+        }
+        if(!_s.entry && _life>0){
+            // The lips part along the launch axis behind the jaw.
+            for(var _side=-1;_side<=1;_side+=2){
+                var _along=34+127*_progress,_apart=_side*(16+28*_progress);
+                var _lipX=_x+lengthdir_x(_along,_dir)+lengthdir_x(_apart,_dir+90);
+                var _lipY=_y+lengthdir_y(_along,_dir)+lengthdir_y(_apart,_dir+90);
+                draw_sprite_ext(_art.flash,0,_lipX,_lipY,1.7+.55*_progress,.068,_dir,_hot,.79*_life);
+                draw_sprite_ext(_art.plume,0,_lipX,_lipY,2.9,.22,_dir,_cold,.88*_life);
+            }
         }
         var _hx=_s.hx,_hy=_s.hy,_a=_s.burst;
         for(var _j=-1;_j<=1;_j+=2){

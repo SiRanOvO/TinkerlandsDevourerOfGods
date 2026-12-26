@@ -64,8 +64,9 @@ function DoG_Open(_s,_p) {
     _s.front=(_s.phase==2?54:35)*_s.bodyScale;
     _s.length=_s.front+(array_length(_s.chain)-2)*_s.spacing+(_s.phase==2?11:3)*_s.bodyScale;
     _s.turnRate=0; _s.burst=0; _s.jaw=0;
-    _s.rate=_chain?19.8+(3-_s.series)*1.15:(_counter?17.2:(_s.rebirth?13.2:12.05));
-    _s.dashLength=_chain?620:(_counter?_d+224:_d+243);
+    _s.rate=_chain?19.8+(3-_s.series)*1.15:(_counter?20:(_s.rebirth?13.2:12.05));
+    _s.dashLength=_chain?620:_d+(_counter?175:243);
+    if(_counter)DoG_SplitSky(_s);
     _s.fromLag=_s.length;
     _s.bend=_s.cycle mod 2==0?-1:1;
     _s.biteAge=100;_s.nextSnap=0;
@@ -244,43 +245,10 @@ function DoG_Chase(_s,_p,_dt,_range) {
         return;
     }
     if(_s.stage=="finish"){
-        DoG_ClosePursuit(_s,_p,_dt,_range,_facing,_calm);
-        if(!_calm && _s.age>=262)DoG_Hunt(_s,true);
-        else if(_calm && _s.age>=129)DoG_Hunt(_s,false);
+        DoG_FinalHunt(_s,_p,_dt,_range,_facing,_calm);
         return;
     }
     DoG_SecondChase(_s,_p,_dt,_range,_facing);
-}
-
-function DoG_ClosePursuit(_s,_p,_dt,_range,_facing,_calm){
-    var _fury=1-_s.hp/_s.maxhp;
-    // Bank at a lower speed, then accelerate on a straight approach. Carry
-    // exit velocity into the next movement instead of snapping to cruise.
-    var _cruise=(_calm?3.55:5.30)+_fury*1.55+min(2.2,max(0,_range-280)*.009);
-    var _aligned=DoG_Smooth((_facing-.65)/.32);
-    var _lunge=(_calm?0:3.84)*_aligned*DoG_Smooth((310-_range)/119);
-    var _goal=_cruise+_lunge-(_calm?.2:.66)*max(0,-_facing);
-    if(_s.stage=="finish")_goal*=.84;
-    _s.speed=lerp(_s.speed,_goal,1-power(_s.speed>_goal?.948:.84,_dt));
-    var _speed=_s.speed;
-    var _radius=(_calm?128:88)+max(0,_speed-7)*7;
-    // In pursuit, carry a near miss past the player before turning back.
-    // Turning inside the minimum radius can trap the head in a tight orbit.
-    if(!_s.runIn && ((!_calm && _range<208 && _facing>.94) || (_range<112 && (!_calm || _facing>.69)))){
-        _s.runIn=true;
-        _s.passEnd=_s.distance+_range+(_calm?138:239);
-    }
-    if (_s.runIn && _s.distance>=_s.passEnd){
-        _s.runIn=false;_s.bend=-_s.bend;_s.turnRate=0;
-    }
-    if (_s.runIn){
-        _s.turnRate*=power(.66,_dt);
-        _s.dir+=_s.turnRate*_dt;
-        DoG_Travel(_s,_speed*_dt);
-    }else{
-        var _lift=_calm?44*dsin(_s.age*1.4):0;
-        DoG_Steer(_s,_p.x,_p.y-6+_lift,_speed,_radius,_dt);
-    }
 }
 
 // Enter the tangent gradually. Steering at a short chord behind an
@@ -357,6 +325,11 @@ function DoG_Move(_s,_p,_dt) {
             _s.speed=_step/_dt;
             DoG_Travel(_s,_step);
             if(_s.age<=12)DoG_ShockRecoil(_s);
+        }else if(_s.gateKind=="counter"){
+            // Integrate the impulse from the lip, including the first sweep.
+            var _step=DoG_CounterDistance(_s,_s.age)-_s.distance;
+            _s.speed=_step/_dt;
+            DoG_Travel(_s,_step);
         }else DoG_Travel(_s,_s.rate*_dt);
         if(_s.entry && _s.age<=19)DoG_OpeningShake(_s);
         if(_s.distance>=_s.dashLength){

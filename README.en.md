@@ -12,7 +12,7 @@ An endgame boss fight for one player. The Devourer bursts through a rift and fir
 
 For the stable Steam version of Tinkerlands on Windows. **Single-player only.** No other mods are required. If you use JEI, you can look up the recipe there.
 
-1. Close the game. Download `DevourerOfGods_1.0.0.zip` from [Releases](https://github.com/SiRanOvO/TinkerlandsDevourerOfGods/releases/latest) and put the ZIP in the `mods` folder inside your game installation. Keep the archive intact. Repacking it can prevent the music and sound effects from playing.
+1. Close the game. Download `DevourerOfGods_1.1.0.zip` from [Releases](https://github.com/SiRanOvO/TinkerlandsDevourerOfGods/releases/latest) and put the ZIP in the `mods` folder inside your game installation. When updating, remove the previous Devourer of Gods ZIP. Keep the archive intact. Repacking it can prevent the music and sound effects from playing.
 2. At a **Working Table**, craft one **Cosmic Worm** from **5 Solarite Ingots and 5 Lunarite Ingots**.
 3. Find open ground and use the Cosmic Worm from your hotbar. Switch back to your weapon as the pillar of light rises. Watch the upper left of the screen for the first crack.
 
@@ -29,7 +29,8 @@ Both forms start with 50 defense. The multipliers apply after defense. **Aim for
 
 - Each of the three flame passes sends four blue flames out to the sides. The head charges down the middle. A flame hit inflicts corrosion for 5 seconds at 11 HP per second, even with fire immunity. Further hits refresh the duration without stacking.
 - Dashed lines mark incoming beams. The heavy beam with a pink warning locks on separately. Keep moving after the blue grid fades.
-- At 30% of the second bar, brace for two sets of three portal charges in another dimension. At 1%, the grids tighten into a rotating barrage centered on your position when it starts. Dodge the final counterattack to get another opening.
+- At 30% of the second bar, brace for two sets of three portal charges in another dimension. At 1%, the grids tighten into a rotating barrage centered on your position when it starts.
+- **The final counterattack** starts with a rift through the spot where you were standing. Sidestep the first charge, then watch the edge of the screen. The Devourer turns back for another bite. Once its head lines up with you, sidestep again and strike as it rushes past. Turning off screen shake also removes the full-screen afterimages. The rift stays visible.
 
 Both Chinese language settings use Simplified Chinese text. All other settings use English. This release focuses on the encounter and has no unique loot or bestiary entry.
 

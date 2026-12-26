@@ -11,6 +11,35 @@ def rgba(name, pixels, x, y):
     return f'{name}:DevourerOfGods_Texture({w},{h},{x},{y},{n},"{encoded}")'
 
 
+def reality_slice():
+    """One double-ended cut. Width and screen echoes are driven by the game."""
+    y, x = np.mgrid[:96, :1536] + .5
+    x -= 768
+    y -= 48
+    u = np.abs(x) / 768
+    edge = 24 * (1 - u**1.22)
+    d = np.abs(y) - edge
+    # Cold stars and broken violet filaments, stationary against the lips.
+    rng = np.random.default_rng(175)
+    grit = rng.random(x.shape)
+    w = y + 4 * np.sin(x / 53) + 2 * np.sin(x / 13)
+    cloud = (.46 + .34 * np.cos(x / 37 + w / 7) + .2 * np.sin(x / 11 - w / 5))
+    haze = np.exp(-((w - 5 * np.sin(x / 24)) / 7)**2)
+    dust = (grit > .987) * (grit**21) * np.clip(-d / 5, 0, 1)
+    light = .48 * cloud * haze + .86 * dust
+    ink = np.array([10, 4, 26]) + light[..., None]*[118, 117, 238]
+    veins = np.exp(-np.abs(d + 4.5 + cloud * 2) / 1.8)
+    ink += (veins * (.4 + .6 * cloud))[..., None] * [105, 42, 135]
+    rim = np.where((y > 0)[..., None], [255, 153, 220], [148, 188, 255])
+    white = np.exp(-(d / 1.58)**4)
+    halo = np.exp(-np.maximum(0, d-2.3) / 4.8)
+    color = np.where((d < -2.8)[..., None], ink, rim)
+    color += white[..., None] * (np.array([255, 255, 255]) - color)
+    alpha = np.where(d < 2, 1., .54 * halo + .46 * np.clip(3-d,0,1))
+    alpha *= np.clip((1-u)*55, 0, 1)
+    return rgba("tear", np.dstack((color, alpha * 255))[None], 768, 48)
+
+
 def smear():
     # Right-hand edge is the attachment point. Keep colour straight even
     # at zero alpha so bilinear filtering cannot leave a dark cut.

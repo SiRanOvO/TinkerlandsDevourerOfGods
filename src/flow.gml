@@ -1,7 +1,7 @@
 // All receivers share one pool per form. A new pool is granted only
 // at summon and after the first intermission.
 function DoG_ResetFlow(_s){
-    _s.stage="first";_s.gateKind="entry";
+    _s.stage="first";_s.gateKind="entry";_s.returnLap=0;
     DoG_BeginForm(_s,1);
     _s.corrosionUntil=0;_s.embers=0;
     _s.starTime=0;_s.star=0;_s.special=0;_s.passCount=0;
@@ -16,6 +16,7 @@ function DoG_ResetFlow(_s){
 }
 
 function DoG_Cease(_s){
+    DoG_ClearTear(_s);
     _s.orbs=[];_s.volley=[];_s.bolts=[];_s.lenses=[];
     _s.heat=0;_s.biteAge=99;_s.burst=0;_s.dive="";
     _s.corrosionUntil=0;_s.embers=0;_s.inkAge=99;

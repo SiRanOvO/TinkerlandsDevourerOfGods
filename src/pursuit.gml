@@ -99,16 +99,13 @@ function DoG_SecondChase(_s,_p,_dt,_range,_facing){
 
 // One bite for each pass. A portal charge closes its jaws over the
 // committed position even if the player has already dodged.
-function DoG_Snap(_s,_p){
+function DoG_Snap(_s){
     var _rush=_s.mode=="rush";
     var _strike=(_s.mode=="dive" || _s.mode=="flank") && _s.dive=="run";
-    if(!_rush && !_strike && !DoG_Pursuing(_s) && _s.mode!="hunt")return;
+    var _return=_s.stage=="finish" && _s.mode=="hunt";
+    if(!_rush && !_strike && !DoG_Pursuing(_s) && !_return)return;
     var _reach=(_s.phase==2?39:28)*_s.bodyScale;
-    var _ahead=(_p.x-_s.hx)*dcos(_s.dir)-(_p.y-6-_s.hy)*dsin(_s.dir);
-    var _across=abs((_p.x-_s.hx)*dsin(_s.dir)+(_p.y-6-_s.hy)*dcos(_s.dir));
-    var _committed=_rush || _strike || DoG_Pursuing(_s);
-    var _snap=_committed?(_s.snapAt>=0 && _s.distance>=_s.snapAt):
-        (_ahead> -5 && _ahead<=_reach+8 && _across<32 && _s.jaw> -10);
+    var _snap=_s.snapAt>=0 && _s.distance>=_s.snapAt;
     if(_s.clock>=_s.nextSnap && _snap){
         _s.snapAt=-1;_s.nextSnap=_s.clock+42;
         _s.biteAge=0;_s.biteDir=_s.dir;_s.biteSpeed=_s.speed;

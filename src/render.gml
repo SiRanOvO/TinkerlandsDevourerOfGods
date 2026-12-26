@@ -340,14 +340,15 @@ function DoG_World(_s) {
     if(_s.mode=="surge"){DoG_Forecast(_s);return;}
     if(_s.mode=="unseal"){DoG_Intro(_s);return;}
     if(_s.mode=="shift"){DoG_Between(_s);return;}
+    if(!is_undefined(_s.tear))DoG_Fracture(_s);
     if(_s.mode=="gate"){
         if(!is_undefined(_s.realm)){DoG_Forecast(_s);return;}
+        DoG_Gate(_s,1.03,26);
         if(_s.gateKind=="counter"){
-            DoG_Fracture(_s);
-            DoG_Gate(_s,1.03,26);
             DoG_Breach(_s);
+            DoG_Echo(_s);
+            DoG_TearActor(_s);
         }else{
-            DoG_Gate(_s,1.03,26);
             var _warm=12+93*_s.age/_s.lock;
             DoG_ChargeStar(_s,_s.gx,_s.gy,_warm,_s.rebirth?.92:.79);
         }
@@ -374,11 +375,12 @@ function DoG_World(_s) {
     }
     if(_s.returnGate && (_s.mode=="rush" || _s.mode=="slip"))DoG_ReceiveGate(_s);
     if(_s.wakeAge<8)DoG_ExitWake(_s);
-    if(_s.gateKind=="counter" && _s.mode=="rush" && _s.age<16)DoG_Fracture(_s);
+    if(!is_undefined(_s.tear))DoG_TearActor(_s);
     if(_s.mode=="rush"){
         if(_s.entry || _s.gateKind=="counter")DoG_Breach(_s);
         else if(is_undefined(_s.realm))DoG_BreakStar(_s);
     }
+    if(_s.stage=="finish" && _s.mode=="hunt")DoG_ReturnLight(_s);
     DoG_Wings(_s);
     DoG_Pieces(_s);
     if(_s.dive=="draw")DoG_Wind(_s);

@@ -17,9 +17,21 @@ function DoG_Mouth(_s,_age){
 function DoG_Gate(_s,_size,_tilt){
     var _x=_s.gx,_y=_s.gy,_age=_s.age,_c=_s.cracks;
     if(_age<_c[0])return;
+    if(_s.gateKind=="counter"){
+        var _open=DoG_Mouth(_s,_age);
+        var _lift=DoG_Smooth((_age-32)/14);
+        if(_lift>0)DoG_Rend(_s,_x,_y,_lift,.035+.965*_open,_size,_tilt,1-.22*_open);
+        var _peek=DoG_Smooth((_age-_s.lock+7)/6);
+        if(_peek>0){
+            var _crown=.33*_s.bodyScale;
+            draw_sprite_ext(_s.art.antiHead,0,_x,_y,_crown,_crown,_s.dir-90,c_white,.86*_peek);
+            draw_sprite_ext(_s.art.antiHeadLit,0,_x,_y,_crown,_crown,_s.dir-90,_s.ice,.66*_peek);
+        }
+        return;
+    }
     var _lead=(_age-_c[0])/(_c[2]-_c[0]);
     var _growth=.19*DoG_Smooth((_age-_c[0]+1)/5)+.61*DoG_Smooth(_lead)+.20*DoG_Smooth((_age-_c[1]+1)/8);
-    var _wide=_s.entry || _s.gateKind=="counter";
+    var _wide=_s.entry;
     var _spread=lerp(.008+.034*_growth,_wide?1:.13,DoG_Mouth(_s,_age));
     DoG_Rend(_s,_x,_y,_growth,_spread,_size,_tilt,1);
     var _i=_age<_c[1]?0:(_age<_c[2]?1:2);
@@ -62,8 +74,13 @@ function DoG_Sky(_s) {
         else _density=.82;
         if(_density<=0)return;
     }
-    if(_s.mode=="gate")_density+=.26*DoG_Smooth(_s.age/_s.lock);
-    if(_s.mode=="rush")_density+=(_s.entry?.44:.26)*(1-DoG_Smooth(_s.distance/_s.dashLength));
+    if(!is_undefined(_s.tear)){
+        var _phase=1-DoG_Smooth((_s.tear.age-_s.lock-19)/41);
+        _density+=.26*_phase;
+        _base=merge_color(_base,_s.abyss,.62*_phase);
+    }else if(_s.mode=="vanish")_density=lerp(.67,.78,DoG_Smooth(_s.age/64));
+    else if(_s.mode=="gate")_density+=.26*DoG_Smooth(_s.age/_s.lock);
+    else if(_s.mode=="rush")_density+=(_s.entry?.44:.26)*(1-DoG_Smooth(_s.distance/_s.dashLength));
     if(_s.mode=="bank" || _s.mode=="sink")_density+=.16*(_late || _s.mode=="sink"?1:DoG_Smooth(_s.age/36));
     if(_s.mode=="shift"){
         _density=.54+.31*DoG_Smooth(_s.age/52)-.27*DoG_Smooth((_s.age-235)/85);

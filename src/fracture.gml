@@ -47,38 +47,72 @@ function DoG_GateTell(_s){
     }
 }
 
-// A fan of thin apertures radiates out from the counter portal. This
-// geometry is decoration only. The head will pierce the central seam.
+// Double-ended slices cross the original gate. The short cuts are
+// decoration only. A single bright knot runs down each main blade.
 function DoG_Fracture(_s){
-    var _t=(_s.mode=="rush"?_s.lock:0)+_s.age;
-    var _x=_s.gx,_y=_s.gy,_a=1-DoG_Smooth((_t-45)/26);
-    var _u=DoG_Smooth(_t/12);
-    DoG_Bloom(_s.art,_x,_y,1.8*_u,_s.violet,.86*_a);
-    for(var _i=-4;_i<=4;_i++){
-        var _n=abs(_i);
-        var _k=DoG_Smooth((_t-1-_n*1.9)/10);
-        if(_k<=0)continue;
-        var _d=_s.dir+_i*23+4*dsin(137*_i);
-        var _r=(_n==0?455:(_n mod 2==0?342:181+48*dsin(_i*241)))*_k;
-        var _w=(_n mod 2==0?9.2:3.2)*_k*(1-.48*DoG_Smooth((_t-24)/18));
-        var _dx=dcos(_d),_dy=-dsin(_d);
-        var _ex=_x+_r*_dx,_ey=_y+_r*_dy;
-        var _mx=_x+_r*.45*_dx,_my=_y+_r*.45*_dy;
-        var _lx=_mx+_w*_dy,_ly=_my-_w*_dx;
-        var _rx=_mx-_w*_dy,_ry=_my+_w*_dx;
-        var _tone=_n mod 2==0?_s.lilac:_s.pink;
-        draw_set_color(_s.abyss);draw_set_alpha(.88*_a);
-        draw_triangle(_x,_y,_lx,_ly,_rx,_ry,false);
-        draw_triangle(_ex,_ey,_rx,_ry,_lx,_ly,false);
-        DoG_Line(_x,_y,_lx,_ly,1.9,_tone,.82*_a);
-        DoG_Line(_lx,_ly,_ex,_ey,1.2,_s.ice,.83*_a);
-        DoG_Line(_x,_y,_rx,_ry,1.9,_s.ice,.73*_a);
-        DoG_Line(_rx,_ry,_ex,_ey,1.2,_tone,.80*_a);
-        var _v=.22+frac(.015*_t+_i*.39)*.56;
-        var _px=_x+_r*_dx*_v,_py=_y+_r*_dy*_v;
-        draw_sprite_ext(_s.art.streak,0,_px,_py,.23,_r*.0025,_d-90,_s.lilac,.73*_a);
-        draw_sprite_ext(_s.art.flare,0,_px,_py,.58,.83,_d-90,_s.ice,_a*_k);
+    var _cut=_s.tear,_t=_cut.age,_out=_t-_s.lock;
+    var _x=_s.gx,_y=_s.gy,_axis=_cut.axis,_art=_s.art;
+    var _vertical=abs(dsin(_axis))>.5;
+    var _view=view_get_camera(0);
+    var _w=camera_get_view_width(_view),_h=camera_get_view_height(_view);
+    var _span=_vertical?_w:_h;
+    var _angle=[0,40,80,-60,-20,20,60,-80,-40];
+    var _filter=gpu_get_texfilter();
+    gpu_set_texfilter(true);
+    for(var _i=8;_i>=0;_i--){
+        var _age=_t-_i;
+        if(_age<0)continue;
+        var _thin=abs(_angle[_i]) mod 40!=0;
+        var _close=_i==0?78:(_thin?59-_i:76-_i*.44);
+        var _fade=1-DoG_Smooth((_out-_close+(_thin?14:17))/(_thin?14:17));
+        if(_fade<=0)continue;
+        var _d=_axis+_angle[_i];
+        var _length=_i==0?(_vertical?_h*1.24:_w*1.10):_w*(_thin?.62+.05*dsin(_i*77):.76);
+        var _grow=DoG_Smooth((_age+1)/14);
+        var _extent=(_i==0?1:.10+.90*_grow)*_length;
+        var _width=_span*(_vertical?.045:.053)*(_thin?.19:(_i==0?1:.80));
+        _width*=.07+.93*DoG_Smooth((_age+1)/12);
+        var _bright=DoG_Smooth((_age+2)/19);
+        var _alpha=_thin?.57:(_i==0?1:.95);
+        _alpha*=(_i==0?.79+.21*_bright:.24+.76*_bright);
+        var _tint=merge_color(_s.lilac,c_white,_bright);
+        if(_age<9)DoG_Line(_x-_extent*dcos(_d),_y+_extent*dsin(_d),
+            _x+_extent*dcos(_d),_y-_extent*dsin(_d),_i==0?1.2:.72,_s.ice,_alpha*(1-_grow));
+        draw_sprite_ext(_art.tear,0,_x,_y,_extent/768,_width*_fade/48,_d,_tint,_alpha*_fade);
+        if(_thin)continue;
+        // One outward sweep stops in a cold diamond. No looping arrows.
+        var _r=_i==0?(_vertical?.31:.39):(.40+.072*dsin(151*_i));
+        var _v=_length*(_r-1.19*sqr(1-clamp(_age/26,0,1)));
+        var _px=_x+lengthdir_x(_v,_d),_py=_y+lengthdir_y(_v,_d);
+        var _opacity=_fade*DoG_Smooth((_age-4)/13)*(1-.55*DoG_Smooth((_out-1)/23));
+        var _hot=1-.32*DoG_Smooth((_age-26)/7);
+        DoG_Bloom(_art,_px,_py,.38*_hot,_s.violet,_opacity);
+        var _blend=gpu_get_blendmode_ext_sepalpha();
+        gpu_set_blendmode_ext_sepalpha(bm_src_alpha,bm_one,bm_zero,bm_one);
+        draw_sprite_ext(_art.flash,0,_px,_py,.44*_hot,.129*_hot,_d,_s.lilac,.82*_opacity);
+        draw_sprite_ext(_art.flash,0,_px,_py,.24*_hot,.081*_hot,_d,c_white,.95*_opacity);
+        draw_sprite_ext(_art.flare,0,_px,_py,.58*_hot,1.08*_hot,_d-90,_s.ice,_opacity);
+        gpu_set_blendmode_ext_sepalpha(_blend[0],_blend[1],_blend[2],_blend[3]);
     }
+    gpu_set_texfilter(_filter);
+    var _shock=DoG_Smooth((_t-8)/2)*(1-DoG_Smooth((_t-10)/18));
+    if(_shock>0){
+        DoG_Bloom(_art,_x,_y,2.35,_s.lilac,.95*_shock);
+        var _blend=gpu_get_blendmode_ext_sepalpha();
+        gpu_set_blendmode_ext_sepalpha(bm_src_alpha,bm_one,bm_zero,bm_one);
+        draw_sprite_ext(_art.flash,0,_x,_y,1.57,.64,_axis,_s.lilac,.83*_shock);
+        draw_sprite_ext(_art.flash,0,_x,_y,1.13,.24,_axis+90,_s.ice,.90*_shock);
+        draw_sprite_ext(_art.flash,0,_x,_y,.92,.29,_axis,c_white,.91*_shock);
+        gpu_set_blendmode_ext_sepalpha(_blend[0],_blend[1],_blend[2],_blend[3]);
+    }
+}
+
+function DoG_TearActor(_s){
+    // Native actor is in front of the decorative cut. Real attacks and
+    // the flying head are still drawn over the actor at the point of contact.
+    draw_set_alpha(1);draw_set_color(c_white);
+    var _actor=_s.tear.actor;
+    _actor();
 }
 
 function DoG_HitFlecks(_s){

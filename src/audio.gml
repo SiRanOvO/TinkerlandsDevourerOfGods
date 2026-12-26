@@ -192,6 +192,12 @@ function DoG_Audio(_s,_dt) {
         // breath lead the aperture so the main weight follows the jaw.
         if(_mode=="gate" && _a.age<_s.lock-7 && _age>=_s.lock-7)
             DoG_Play(_a,"rush",.72,false);
+    }else if(_mode=="gate" && _s.gateKind=="counter"){
+        // The long crack still peaks at release. The short crack belongs
+        // to the first displacement and crosses this threshold only once.
+        if(_a.age<0)DoG_Play(_a,"ice1",.27,false);
+        if(_a.age<10 && _age>=10)DoG_Play(_a,"ice3",.73,false);
+        if(_a.age<_s.lock-12 && _age>=_s.lock-12)DoG_Play(_a,"tear",.31,false);
     }else if(_mode=="gate" || _mode=="unseal"){
         for(var _i=0;_i<3;_i++){
             var _beat=_s.cracks[_i];

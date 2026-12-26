@@ -27,7 +27,7 @@ Players only need the [release ZIP](https://github.com/SiRanOvO/TinkerlandsDevou
 ```powershell
 python3 -m pip install numpy Pillow
 python3 -B -X utf8 build.py --out-dir build
-Get-FileHash -Algorithm SHA256 -LiteralPath build/DevourerOfGods_1.0.0.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath build/DevourerOfGods_1.1.0.zip
 ```
 
 本机路径也可以放在未纳入 Git 的 `assets/local.json` 中，键名与上表环境变量一致，环境变量优先。构建器从本地读取素材，编译物品、配方与脚本，校验十个语言文件和原始音频布局。游戏按 ZIP 内偏移读取音频，请勿重新打包。

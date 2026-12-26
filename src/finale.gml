@@ -57,7 +57,12 @@ function DoG_DeathTick(_s,_p,_dt){
     // the actual camera, player position or map to the dying head.
     var _offX=_s.hx-CAMERA_X-display_get_gui_width()/GUI_SCALE*.5;
     var _offY=_s.hy-CAMERA_Y-display_get_gui_height()/GUI_SCALE*.5;
-    var _follow=1-power(.92,_dt);
+    // A killing blow can land while the crown is outside the frame.
+    // Ease only the dying layer back in sooner. Keep the real tangent,
+    // slide and camera independent of the presentation offset.
+    var _outside=max((abs(_offX)-235)/86,(abs(_offY)-124)/62);
+    var _catch=DoG_Smooth(_outside)*DoG_Smooth(_s.age/6)*(1-DoG_Smooth((_s.age-22)/22));
+    var _follow=1-power(.92-.082*_catch,_dt);
     _s.panX=lerp(_s.panX,clamp(_offX,-207,207)-_offX,_follow);
     _s.panY=lerp(_s.panY,clamp(_offY,-85,90)-_offY,_follow);
     for(var _i=array_length(_s.chain)-1;_i>0;_i--){
